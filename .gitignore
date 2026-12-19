@@ -50,9 +50,5 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 
-# Local data and games
-data/
-games/
-
 # Datalake
 datalake/**/*.jsonl
