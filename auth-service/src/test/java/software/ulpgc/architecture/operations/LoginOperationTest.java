@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presence.architecture.model.Account;
 import software.ulpgc.presence.architecture.model.Credentials;
+import software.ulpgc.presence.architecture.model.Role;
 import software.ulpgc.presence.architecture.model.Session;
 import software.ulpgc.presence.architecture.operations.LoginOperation;
 import software.ulpgc.presence.architecture.ports.Operation;
@@ -20,7 +21,7 @@ class LoginOperationTest {
 
     @BeforeEach
     void addAccount() {
-        accounts.add(new Account("account-1", "ana@example.com", "hash of 12345678", Optional.of("employee-1")));
+        accounts.add(new Account("account-1", "ana@example.com", "hash of 12345678", Optional.of("employee-1"), Role.EMPLOYEE, true));
     }
 
     @Test
@@ -37,6 +38,15 @@ class LoginOperationTest {
 
         assertThat(login(Optional.of(new Credentials("ana@example.com", "87654321")))).isEqualTo(wrong);
         assertThat(login(Optional.of(new Credentials("luis@example.com", "12345678")))).isEqualTo(wrong);
+        assertThat(sessions.find("token-1")).isEmpty();
+    }
+
+    @Test
+    void aClosedAccountGetsTheAnswerOfAWrongPassword() {
+        accounts.add(new Account("account-2", "luis@example.com", "hash of 12345678", Optional.empty(), Role.EMPLOYEE, false));
+
+        assertThat(login(Optional.of(new Credentials("luis@example.com", "12345678"))))
+                .isEqualTo(Operation.Output.unauthorized(LoginOperation.wrongReason));
         assertThat(sessions.find("token-1")).isEmpty();
     }
 

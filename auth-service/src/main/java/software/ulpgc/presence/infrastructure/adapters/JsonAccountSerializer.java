@@ -11,6 +11,7 @@ public class JsonAccountSerializer implements AccountSerializer {
         JsonObject json = new JsonObject();
         json.addProperty("id", account.id());
         json.addProperty("employeeId", account.employeeId().orElse(null));
+        json.addProperty("role", account.role().name());
         return json.toString();
     }
 }

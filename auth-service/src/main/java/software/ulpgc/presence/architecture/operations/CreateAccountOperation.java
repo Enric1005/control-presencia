@@ -46,6 +46,7 @@ public class CreateAccountOperation implements Operation {
     }
 
     private Account accountFor(AccountRequest request) {
-        return new Account(idGenerator.generate(), request.email(), hasher.hash(request.password()), request.employeeId());
+        return new Account(idGenerator.generate(), request.email(), hasher.hash(request.password()), request.employeeId(),
+                request.role(), true);
     }
 }

@@ -13,6 +13,7 @@ public class JsonSessionSerializer implements SessionSerializer {
         json.addProperty("token", session.token());
         json.addProperty("accountId", account.id());
         json.addProperty("employeeId", account.employeeId().orElse(null));
+        json.addProperty("role", account.role().name());
         json.addProperty("expiresAt", session.expiresAt().toString());
         return json.toString();
     }

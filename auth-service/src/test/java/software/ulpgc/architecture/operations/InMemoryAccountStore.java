@@ -1,6 +1,7 @@
 package software.ulpgc.architecture.operations;
 
 import software.ulpgc.presence.architecture.model.Account;
+import software.ulpgc.presence.architecture.model.Role;
 import software.ulpgc.presence.architecture.ports.AccountStore;
 
 import java.util.LinkedHashMap;
@@ -25,5 +26,10 @@ public class InMemoryAccountStore implements AccountStore {
         if (findByEmail(account.email()).isPresent()) return false;
         accounts.put(account.id(), account);
         return true;
+    }
+
+    @Override
+    public boolean hasManager() {
+        return accounts.values().stream().anyMatch(account -> account.role() == Role.MANAGER);
     }
 }

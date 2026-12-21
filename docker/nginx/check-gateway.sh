@@ -48,6 +48,7 @@ expect "ruta protegida sin token" "401" "$(status "$api/schedules")"
 expect "ruta protegida con token falso" "401" "$(status -H 'Authorization: Bearer token-falso' "$api/schedules")"
 expect "ruta protegida con token válido" "true" "$([ "$(status -H "Authorization: Bearer $token" "$api/schedules")" != 401 ] && echo true || echo false)"
 expect "el empleado sale del token" "$employee" "$(inside -D - -H "Authorization: Bearer $token" -H 'X-Employee-Id: empleado-falso' http://localhost/internal/auth-service/verify | sed -n 's/^X-Employee-Id: //p')"
+expect "el rol sale del token" "EMPLOYEE" "$(inside -D - -H "Authorization: Bearer $token" -H 'X-Role: MANAGER' http://localhost/internal/auth-service/verify | sed -n 's/^X-Role: //p')"
 
 expect "comprobar tokens desde fuera" "404" "$(status -H "Authorization: Bearer $token" "$api/verify")"
 expect "ruta que no existe" "404" "$(status -H "Authorization: Bearer $token" "$api/nada")"

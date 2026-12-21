@@ -2,6 +2,7 @@ package software.ulpgc.architecture.model;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presence.architecture.model.AccountRequest;
+import software.ulpgc.presence.architecture.model.Role;
 
 import java.util.Optional;
 
@@ -36,6 +37,6 @@ class AccountRequestTest {
     }
 
     private static AccountRequest requestWith(String email, String password) {
-        return new AccountRequest(email, password, Optional.empty());
+        return new AccountRequest(email, password, Optional.empty(), Role.EMPLOYEE);
     }
 }

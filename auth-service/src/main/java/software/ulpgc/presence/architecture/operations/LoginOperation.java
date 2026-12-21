@@ -48,6 +48,7 @@ public class LoginOperation implements Operation {
 
     private Optional<Account> accountWith(Credentials credentials) {
         return accounts.findByEmail(credentials.email())
+                .filter(Account::active)
                 .filter(account -> hasher.matches(credentials.password(), account.passwordHash()));
     }
 

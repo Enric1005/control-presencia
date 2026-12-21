@@ -2,6 +2,7 @@ package software.ulpgc.architecture.operations;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presence.architecture.model.Account;
+import software.ulpgc.presence.architecture.model.Role;
 import software.ulpgc.presence.architecture.model.Session;
 import software.ulpgc.presence.architecture.operations.VerifySessionOperation;
 import software.ulpgc.presence.architecture.ports.Operation;
@@ -19,17 +20,18 @@ class VerifySessionOperationTest {
     private final InMemorySessionStore sessions = new InMemorySessionStore();
 
     @Test
-    void aValidTokenGivesTheAccountAndTheEmployee() {
-        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.of("employee-1")));
+    void aValidTokenGivesTheAccountTheEmployeeAndTheRole() {
+        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.of("employee-1"), Role.EMPLOYEE, true));
         sessions.add(new Session("token-1", "account-1", now.plusSeconds(1)));
 
         assertThat(verify("Bearer token-1"))
-                .isEqualTo(Operation.Output.noContent(Map.of("X-Account-Id", "account-1", "X-Employee-Id", "employee-1")));
+                .isEqualTo(Operation.Output.noContent(
+                        Map.of("X-Account-Id", "account-1", "X-Employee-Id", "employee-1", "X-Role", "EMPLOYEE")));
     }
 
     @Test
     void anAccountWithoutEmployeeGivesAnEmptyEmployee() {
-        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.empty()));
+        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.empty(), Role.EMPLOYEE, true));
         sessions.add(new Session("token-1", "account-1", now.plusSeconds(1)));
 
         assertThat(verify("Bearer token-1").headers()).containsEntry("X-Employee-Id", "");
@@ -37,8 +39,16 @@ class VerifySessionOperationTest {
 
     @Test
     void anExpiredSessionIsRejected() {
-        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.empty()));
+        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.empty(), Role.EMPLOYEE, true));
         sessions.add(new Session("token-1", "account-1", now));
+
+        assertThat(verify("Bearer token-1")).isEqualTo(rejected);
+    }
+
+    @Test
+    void aSessionOfAClosedAccountIsRejected() {
+        accounts.add(new Account("account-1", "ana@example.com", "hash", Optional.empty(), Role.EMPLOYEE, false));
+        sessions.add(new Session("token-1", "account-1", now.plusSeconds(1)));
 
         assertThat(verify("Bearer token-1")).isEqualTo(rejected);
     }

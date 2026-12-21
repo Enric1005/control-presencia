@@ -4,12 +4,14 @@ import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.presence.architecture.operations.CreateAccountOperation;
+import software.ulpgc.presence.architecture.operations.FirstManager;
 import software.ulpgc.presence.architecture.operations.HealthOperation;
 import software.ulpgc.presence.architecture.operations.LoginOperation;
 import software.ulpgc.presence.architecture.operations.LogoutOperation;
 import software.ulpgc.presence.architecture.operations.VerifySessionOperation;
 import software.ulpgc.presence.architecture.ports.AccountStore;
 import software.ulpgc.presence.architecture.ports.Clock;
+import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.PasswordHasher;
 import software.ulpgc.presence.architecture.ports.SessionStore;
@@ -42,11 +44,13 @@ public class Main {
         AccountStore accounts = new MySqlAccountStore(database).createTableIfMissing();
         SessionStore sessions = new MySqlSessionStore(database).createTableIfMissing();
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
+        IdGenerator idGenerator = new UuidIdGenerator();
         Clock clock = new SystemClock();
+        new FirstManager(accounts, hasher, idGenerator).createIfMissing(settings.initialManagerPassword());
 
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
         config.routes.post("/accounts", context -> execute(context, new CreateAccountOperation(
-                new JsonAccountRequestDeserializer(), accounts, hasher, new UuidIdGenerator(), new JsonAccountSerializer())));
+                new JsonAccountRequestDeserializer(), accounts, hasher, idGenerator, new JsonAccountSerializer())));
         config.routes.post("/sessions", context -> execute(context, new LoginOperation(
                 new JsonCredentialsDeserializer(), accounts, hasher, new SecureRandomTokenGenerator(), clock, sessions, new JsonSessionSerializer())));
         config.routes.delete("/sessions/{token}", context -> execute(context, new LogoutOperation(sessions)));

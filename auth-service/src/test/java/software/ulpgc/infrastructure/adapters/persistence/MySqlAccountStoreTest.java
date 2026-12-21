@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import software.ulpgc.presence.architecture.model.Account;
+import software.ulpgc.presence.architecture.model.Role;
 import software.ulpgc.presence.architecture.ports.AccountStore;
 import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlAccountStore;
 import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlDatabase;
@@ -28,7 +29,7 @@ class MySqlAccountStoreTest {
 
     @AfterEach
     void removeAccounts() {
-        database.update("DELETE FROM accounts WHERE email = ?", email);
+        database.update("DELETE FROM accounts WHERE email IN (?, ?)", email, "manager-" + email);
     }
 
     @Test
@@ -49,6 +50,25 @@ class MySqlAccountStoreTest {
     }
 
     @Test
+    void knowsWhetherThereIsAManager() {
+        store.add(account);
+        assertThat(store.hasManager()).isFalse();
+
+        store.add(new Account("manager of " + email, "manager-" + email, "hash", Optional.empty(), Role.MANAGER, true));
+
+        assertThat(store.hasManager()).isTrue();
+    }
+
+    @Test
+    void keepsAClosedAccount() {
+        Account closed = new Account(account.id(), email, "hash", Optional.empty(), Role.EMPLOYEE, false);
+
+        store.add(closed);
+
+        assertThat(store.find(closed.id())).contains(closed);
+    }
+
+    @Test
     void anUnknownAccountIsEmpty() {
         assertThat(store.find(account.id())).isEmpty();
         assertThat(store.findByEmail(email)).isEmpty();
@@ -63,6 +83,6 @@ class MySqlAccountStoreTest {
     }
 
     private static Account accountWith(String email, Optional<String> employeeId) {
-        return new Account(UUID.randomUUID().toString(), email, "hash", employeeId);
+        return new Account(UUID.randomUUID().toString(), email, "hash", employeeId, Role.EMPLOYEE, true);
     }
 }

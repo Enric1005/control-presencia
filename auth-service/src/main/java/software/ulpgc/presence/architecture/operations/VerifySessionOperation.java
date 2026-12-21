@@ -13,6 +13,7 @@ public class VerifySessionOperation implements Operation {
     public static final String signInReason = "Tu sesión ha caducado o no has entrado. Vuelve a entrar";
     public static final String accountHeader = "X-Account-Id";
     public static final String employeeHeader = "X-Employee-Id";
+    public static final String roleHeader = "X-Role";
     private static final String bearerPrefix = "Bearer ";
     private final SessionStore sessions;
     private final AccountStore accounts;
@@ -40,10 +41,14 @@ public class VerifySessionOperation implements Operation {
     private Optional<Account> accountOf(String token) {
         return sessions.find(token)
                 .filter(session -> session.isValidAt(clock.now()))
-                .flatMap(session -> accounts.find(session.accountId()));
+                .flatMap(session -> accounts.find(session.accountId()))
+                .filter(Account::active);
     }
 
     private Map<String, String> identityOf(Account account) {
-        return Map.of(accountHeader, account.id(), employeeHeader, account.employeeId().orElse(""));
+        return Map.of(
+                accountHeader, account.id(),
+                employeeHeader, account.employeeId().orElse(""),
+                roleHeader, account.role().name());
     }
 }

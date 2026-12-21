@@ -35,6 +35,7 @@ services:
       MYSQL_URL: jdbc:mysql://mysql:3306/auth
       MYSQL_USER: ${MYSQL_USER:-presence}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+      INITIAL_MANAGER_PASSWORD: ${INITIAL_MANAGER_PASSWORD:?Define INITIAL_MANAGER_PASSWORD en .env}
 
   schedule-service:
     <<: *service
