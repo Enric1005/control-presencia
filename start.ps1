@@ -1,6 +1,6 @@
 ﻿$appUrl = 'http://localhost:8090'
 $databaseVolume = 'control-presencia_mysql-data'
-$services = 'schedule-service'
+$services = 'auth-service', 'schedule-service'
 $maxAttempts = 60
 $secondsBetweenAttempts = 2
 $dockerNeeded = 'Para usar la aplicación necesitas Docker Desktop instalado y abierto. Ábrelo, espera a que arranque y vuelve a intentarlo.'
@@ -28,6 +28,7 @@ function New-Passwords {
 
 function Start-Containers {
     if (-not (Test-Command 'docker compose up --build -d')) { Stop-WithMessage $somethingFailed }
+    if (-not (Test-Command 'docker compose restart nginx')) { Stop-WithMessage $somethingFailed }
 }
 
 function Wait-ForService($service) {

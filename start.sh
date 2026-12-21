@@ -1,7 +1,7 @@
 #!/bin/sh
 appUrl='http://localhost:8090'
 databaseVolume='control-presencia_mysql-data'
-services='schedule-service'
+services='auth-service schedule-service'
 maxAttempts=60
 secondsBetweenAttempts=2
 dockerNeeded='Para usar la aplicación necesitas Docker Desktop instalado y abierto. Ábrelo, espera a que arranque y vuelve a intentarlo.'
@@ -32,6 +32,7 @@ randomPassword() {
 
 startContainers() {
     docker compose up --build -d >/dev/null 2>&1 || stopWithMessage "$somethingFailed"
+    docker compose restart nginx >/dev/null 2>&1 || stopWithMessage "$somethingFailed"
 }
 
 waitForService() {

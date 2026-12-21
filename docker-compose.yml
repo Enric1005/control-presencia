@@ -27,6 +27,15 @@ services:
       timeout: 3s
       retries: 30
 
+  auth-service:
+    <<: *service
+    build: ./auth-service
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+      MYSQL_URL: jdbc:mysql://mysql:3306/auth
+      MYSQL_USER: ${MYSQL_USER:-presence}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+
   schedule-service:
     <<: *service
     build: ./schedule-service
