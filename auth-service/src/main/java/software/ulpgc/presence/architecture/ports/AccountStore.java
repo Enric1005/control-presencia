@@ -12,4 +12,8 @@ public interface AccountStore {
     boolean add(Account account);
 
     boolean hasManager();
+
+    void close(String id);
+
+    void changePassword(String id, String passwordHash);
 }

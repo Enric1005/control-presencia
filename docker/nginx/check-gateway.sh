@@ -6,6 +6,7 @@ root="${api%/api}"
 stamp="$(date +%s)"
 email="prueba-$stamp@example.com"
 password="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+changed="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 employee="empleado-$stamp"
 account="{\"email\":\"$email\",\"password\":\"$password\",\"employeeId\":\"$employee\"}"
 credentials="{\"email\":\"$email\",\"password\":\"$password\"}"
@@ -37,7 +38,8 @@ expect() {
 
 cd "$(dirname "$0")/../.." || exit 1
 
-expect "crear una cuenta desde dentro" "201" "$(inside -o /dev/null -w '%{http_code}' -X POST -d "$account" http://localhost/internal/auth-service/accounts)"
+id="$(inside -X POST -d "$account" http://localhost/internal/auth-service/accounts | field id)"
+expect "crear una cuenta desde dentro" "true" "$([ -n "$id" ] && echo true || echo false)"
 expect "crear cuentas desde fuera" "404" "$(status -X POST -d "$account" "$api/accounts")"
 expect "entrar con una contraseña incorrecta" "401" "$(status -X POST -d "{\"email\":\"$email\",\"password\":\"incorrecta\"}" "$api/sessions")"
 
@@ -54,8 +56,21 @@ expect "comprobar tokens desde fuera" "404" "$(status -H "Authorization: Bearer 
 expect "ruta que no existe" "404" "$(status -H "Authorization: Bearer $token" "$api/nada")"
 expect "rutas internas desde fuera" "404" "$(status "$root/internal/auth-service/health")"
 
+change="{\"currentPassword\":\"$password\",\"newPassword\":\"$changed\"}"
+expect "cambiar la contraseña sin token" "401" "$(status -X PUT -d "$change" "$api/accounts/me/password")"
+expect "cambiar la contraseña" "204" "$(status -X PUT -H "Authorization: Bearer $token" -d "$change" "$api/accounts/me/password")"
+expect "cambiarla con la actual incorrecta" "400" "$(status -X PUT -H "Authorization: Bearer $token" -d "$change" "$api/accounts/me/password")"
+expect "entrar con la contraseña antigua" "401" "$(status -X POST -d "$credentials" "$api/sessions")"
+expect "entrar con la contraseña nueva" "201" "$(status -X POST -d "{\"email\":\"$email\",\"password\":\"$changed\"}" "$api/sessions")"
+
 expect "salir" "204" "$(status -X DELETE -H "Authorization: Bearer $token" "$api/sessions/$token")"
 expect "un token cerrado ya no vale" "401" "$(status -H "Authorization: Bearer $token" "$api/schedules")"
+
+token="$(curl -s -X POST -d "{\"email\":\"$email\",\"password\":\"$changed\"}" "$api/sessions" | field token)"
+expect "cerrar una cuenta desde fuera" "404" "$(status -X POST -H "Authorization: Bearer $token" "$api/accounts/$id/closing")"
+expect "cerrar una cuenta desde dentro" "204" "$(inside -o /dev/null -w '%{http_code}' -X POST "http://localhost/internal/auth-service/accounts/$id/closing")"
+expect "la sesión de una cuenta cerrada ya no vale" "401" "$(status -H "Authorization: Bearer $token" "$api/schedules")"
+expect "entrar con una cuenta cerrada" "401" "$(status -X POST -d "{\"email\":\"$email\",\"password\":\"$changed\"}" "$api/sessions")"
 
 if [ "$failures" -gt 0 ]; then
     echo "$failures comprobaciones fallidas"

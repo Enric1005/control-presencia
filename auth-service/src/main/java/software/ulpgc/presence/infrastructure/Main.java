@@ -3,6 +3,8 @@ package software.ulpgc.presence.infrastructure;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.presence.architecture.operations.ChangePasswordOperation;
+import software.ulpgc.presence.architecture.operations.CloseAccountOperation;
 import software.ulpgc.presence.architecture.operations.CreateAccountOperation;
 import software.ulpgc.presence.architecture.operations.FirstManager;
 import software.ulpgc.presence.architecture.operations.HealthOperation;
@@ -19,6 +21,7 @@ import software.ulpgc.presence.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.presence.infrastructure.adapters.JsonAccountRequestDeserializer;
 import software.ulpgc.presence.infrastructure.adapters.JsonAccountSerializer;
 import software.ulpgc.presence.infrastructure.adapters.JsonCredentialsDeserializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonPasswordChangeDeserializer;
 import software.ulpgc.presence.infrastructure.adapters.JsonSessionSerializer;
 import software.ulpgc.presence.infrastructure.adapters.Pbkdf2PasswordHasher;
 import software.ulpgc.presence.infrastructure.adapters.SecureRandomTokenGenerator;
@@ -55,6 +58,9 @@ public class Main {
                 new JsonCredentialsDeserializer(), accounts, hasher, new SecureRandomTokenGenerator(), clock, sessions, new JsonSessionSerializer())));
         config.routes.delete("/sessions/{token}", context -> execute(context, new LogoutOperation(sessions)));
         config.routes.get("/verify", context -> execute(context, new VerifySessionOperation(sessions, accounts, clock)));
+        config.routes.post("/accounts/{id}/closing", context -> execute(context, new CloseAccountOperation(accounts)));
+        config.routes.put("/accounts/me/password", context -> execute(context, new ChangePasswordOperation(
+                new JsonPasswordChangeDeserializer(), accounts, hasher)));
     }
 
     private static void execute(Context context, Operation operation) {

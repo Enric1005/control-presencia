@@ -32,4 +32,16 @@ public class InMemoryAccountStore implements AccountStore {
     public boolean hasManager() {
         return accounts.values().stream().anyMatch(account -> account.role() == Role.MANAGER);
     }
+
+    @Override
+    public void close(String id) {
+        Account account = accounts.get(id);
+        accounts.put(id, new Account(id, account.email(), account.passwordHash(), account.employeeId(), account.role(), false));
+    }
+
+    @Override
+    public void changePassword(String id, String passwordHash) {
+        Account account = accounts.get(id);
+        accounts.put(id, new Account(id, account.email(), passwordHash, account.employeeId(), account.role(), account.active()));
+    }
 }

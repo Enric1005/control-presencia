@@ -69,6 +69,28 @@ class MySqlAccountStoreTest {
     }
 
     @Test
+    void closesOnlyTheAccountOfTheIdentifier() {
+        Account other = new Account("manager of " + email, "manager-" + email, "hash", Optional.empty(), Role.EMPLOYEE, true);
+        store.add(account);
+        store.add(other);
+
+        store.close(account.id());
+
+        assertThat(store.find(account.id()).orElseThrow().active()).isFalse();
+        assertThat(store.find(other.id())).contains(other);
+    }
+
+    @Test
+    void changesOnlyThePasswordHash() {
+        store.add(account);
+
+        store.changePassword(account.id(), "new hash");
+
+        assertThat(store.find(account.id()))
+                .contains(new Account(account.id(), email, "new hash", Optional.of("employee-1"), Role.EMPLOYEE, true));
+    }
+
+    @Test
     void anUnknownAccountIsEmpty() {
         assertThat(store.find(account.id())).isEmpty();
         assertThat(store.findByEmail(email)).isEmpty();

@@ -23,7 +23,10 @@ public class MySqlAccountStore implements AccountStore {
     private static final String insert = """
             INSERT IGNORE INTO accounts (account_id, email, password_hash, employee_id, role, active)
             VALUES (?, ?, ?, ?, ?, ?)""";
+    private static final String closeAccount = "UPDATE accounts SET active = FALSE WHERE account_id = ?";
+    private static final String changePassword = "UPDATE accounts SET password_hash = ? WHERE account_id = ?";
     private final MySqlDatabase database;
+
 
     public MySqlAccountStore(MySqlDatabase database) {
         this.database = database;
@@ -53,6 +56,16 @@ public class MySqlAccountStore implements AccountStore {
     @Override
     public boolean hasManager() {
         return database.findOne(this::accountIn, selectManager, Role.MANAGER.name()).isPresent();
+    }
+
+    @Override
+    public void close(String id) {
+        database.update(closeAccount, id);
+    }
+
+    @Override
+    public void changePassword(String id, String passwordHash) {
+        database.update(changePassword, passwordHash, id);
     }
 
     private Account accountIn(ResultSet row) throws SQLException {
