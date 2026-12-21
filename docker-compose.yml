@@ -42,6 +42,11 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: -Xmx128m
 
+  presence-frontend:
+    build: ./presence-frontend
+    restart: on-failure
+    mem_limit: 64m
+
   nginx:
     image: nginx:stable
     restart: on-failure

@@ -1,0 +1,9 @@
+@if (session()) {
+  <header>
+    <a routerLink="/">Control de presencia</a>
+    <button type="button" (click)="signOut()">Salir</button>
+  </header>
+}
+<main>
+  <router-outlet />
+</main>
