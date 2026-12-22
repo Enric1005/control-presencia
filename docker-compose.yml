@@ -37,6 +37,15 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
       INITIAL_MANAGER_PASSWORD: ${INITIAL_MANAGER_PASSWORD:?Define INITIAL_MANAGER_PASSWORD en .env}
 
+  center-service:
+    <<: *service
+    build: ./center-service
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+      MYSQL_URL: jdbc:mysql://mysql:3306/center
+      MYSQL_USER: ${MYSQL_USER:-presence}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+
   schedule-service:
     <<: *service
     build: ./schedule-service
