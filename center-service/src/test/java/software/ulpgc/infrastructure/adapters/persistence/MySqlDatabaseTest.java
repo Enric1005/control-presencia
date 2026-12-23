@@ -22,6 +22,12 @@ class MySqlDatabaseTest {
     }
 
     @Test
+    void findsAllTheRowsInOrder() {
+        assertThat(database.findAll(row -> row.getInt(1), "SELECT ? UNION ALL SELECT ?", 1, 2)).containsExactly(1, 2);
+        assertThat(database.findAll(row -> row.getInt(1), "SELECT 1 FROM DUAL WHERE 1 = 0")).isEmpty();
+    }
+
+    @Test
     void turnsAnSqlErrorIntoAnIllegalStateException() {
         assertThatThrownBy(() -> database.update("DELETE FROM nowhere"))
                 .isInstanceOf(IllegalStateException.class)
