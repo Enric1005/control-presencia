@@ -46,6 +46,15 @@ services:
       MYSQL_USER: ${MYSQL_USER:-presence}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
 
+  employee-service:
+    <<: *service
+    build: ./employee-service
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+      MYSQL_URL: jdbc:mysql://mysql:3306/employee
+      MYSQL_USER: ${MYSQL_USER:-presence}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+
   schedule-service:
     <<: *service
     build: ./schedule-service
