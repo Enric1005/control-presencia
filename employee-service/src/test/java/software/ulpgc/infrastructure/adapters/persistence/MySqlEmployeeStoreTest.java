@@ -16,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfEnvironmentVariable(named = "MYSQL_URL", matches = ".+")
 class MySqlEmployeeStoreTest {
     private final MySqlDatabase database = TestDatabase.connect();
-    private final Employee luis = new Employee(UUID.randomUUID().toString(), "000123", "Luis", "office", true);
-    private final Employee ana = new Employee(UUID.randomUUID().toString(), "000124", "Ana", "office", false);
+    private final Employee luis = new Employee(UUID.randomUUID().toString(), "000123", "Luis", "office", "account-1", true);
+    private final Employee ana = new Employee(UUID.randomUUID().toString(), "000124", "Ana", "office", "account-1", false);
     private EmployeeStore store;
 
     @BeforeEach
@@ -41,10 +41,21 @@ class MySqlEmployeeStoreTest {
     }
 
     @Test
+    void deactivatingKeepsTheEmployeeAndTheCode() {
+        assertThat(store.hasCode(luis.code())).isFalse();
+        store.add(luis);
+
+        store.deactivate(luis.id());
+
+        assertThat(store.find(luis.id()).orElseThrow().active()).isFalse();
+        assertThat(store.hasCode(luis.code())).isTrue();
+    }
+
+    @Test
     void aRepeatedCodeIsNotAdded() {
         store.add(luis);
 
-        assertThat(store.add(new Employee(ana.id(), luis.code(), "Ana", "office", true))).isFalse();
+        assertThat(store.add(new Employee(ana.id(), luis.code(), "Ana", "office", "account-1", true))).isFalse();
         assertThat(store.find(ana.id())).isEmpty();
     }
 }

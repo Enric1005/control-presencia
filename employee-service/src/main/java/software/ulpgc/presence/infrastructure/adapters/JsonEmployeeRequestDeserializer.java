@@ -22,6 +22,8 @@ public class JsonEmployeeRequestDeserializer implements EmployeeRequestDeseriali
         return new EmployeeRequest(
                 json.get("code").getAsString().strip(),
                 json.get("name").getAsString().strip(),
-                json.get("centerId").getAsString().strip());
+                json.get("centerId").getAsString().strip(),
+                json.get("email").getAsString().strip(),
+                json.get("password").getAsString());
     }
 }

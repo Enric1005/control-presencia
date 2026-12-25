@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.model;
 
-public record EmployeeRequest(String code, String name, String centerId) {
+public record EmployeeRequest(String code, String name, String centerId, String email, String password) {
     private static final String validCode = "[0-9]{6}";
     private static final int maxNameLength = 100;
 

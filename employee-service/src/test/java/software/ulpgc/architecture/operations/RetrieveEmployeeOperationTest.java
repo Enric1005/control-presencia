@@ -16,7 +16,7 @@ class RetrieveEmployeeOperationTest {
 
     @BeforeEach
     void addEmployee() {
-        employees.add(new Employee("employee-1", "000123", "Ana", "office", true));
+        employees.add(new Employee("employee-1", "000123", "Ana", "office", "account-1", true));
     }
 
     @Test

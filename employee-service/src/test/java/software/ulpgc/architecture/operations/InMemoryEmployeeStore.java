@@ -12,8 +12,22 @@ public class InMemoryEmployeeStore implements EmployeeStore {
 
     @Override
     public boolean add(Employee employee) {
-        if (employees.stream().anyMatch(other -> other.code().equals(employee.code()))) return false;
+        if (hasCode(employee.code())) return false;
         return employees.add(employee);
+    }
+
+    @Override
+    public boolean hasCode(String code) {
+        return employees.stream().anyMatch(employee -> employee.code().equals(code));
+    }
+
+    @Override
+    public void deactivate(String id) {
+        employees.replaceAll(employee -> employee.id().equals(id) ? inactive(employee) : employee);
+    }
+
+    private Employee inactive(Employee employee) {
+        return new Employee(employee.id(), employee.code(), employee.name(), employee.centerId(), employee.accountId(), false);
     }
 
     @Override

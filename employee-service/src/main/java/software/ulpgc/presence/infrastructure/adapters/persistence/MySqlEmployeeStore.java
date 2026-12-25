@@ -15,9 +15,14 @@ public class MySqlEmployeeStore implements EmployeeStore {
                 code VARCHAR(20) NOT NULL UNIQUE,
                 name VARCHAR(100) NOT NULL,
                 center_id VARCHAR(64) NOT NULL,
+                account_id VARCHAR(64) NOT NULL,
                 active BOOLEAN NOT NULL)""";
-    private static final String insert = "INSERT IGNORE INTO employees (employee_id, code, name, center_id, active) VALUES (?, ?, ?, ?, ?)";
+    private static final String insert = """
+            INSERT IGNORE INTO employees (employee_id, code, name, center_id, account_id, active)
+            VALUES (?, ?, ?, ?, ?, ?)""";
     private static final String selectById = "SELECT * FROM employees WHERE employee_id = ?";
+    private static final String selectByCode = "SELECT * FROM employees WHERE code = ?";
+    private static final String deactivate = "UPDATE employees SET active = FALSE WHERE employee_id = ?";
     private static final String selectAll = "SELECT * FROM employees ORDER BY name";
     private final MySqlDatabase database;
 
@@ -32,7 +37,18 @@ public class MySqlEmployeeStore implements EmployeeStore {
 
     @Override
     public boolean add(Employee employee) {
-        return database.update(insert, employee.id(), employee.code(), employee.name(), employee.centerId(), employee.active()) > 0;
+        return database.update(insert, employee.id(), employee.code(), employee.name(), employee.centerId(),
+                employee.accountId(), employee.active()) > 0;
+    }
+
+    @Override
+    public boolean hasCode(String code) {
+        return database.findOne(this::employeeIn, selectByCode, code).isPresent();
+    }
+
+    @Override
+    public void deactivate(String id) {
+        database.update(deactivate, id);
     }
 
     @Override
@@ -47,6 +63,6 @@ public class MySqlEmployeeStore implements EmployeeStore {
 
     private Employee employeeIn(ResultSet row) throws SQLException {
         return new Employee(row.getString("employee_id"), row.getString("code"), row.getString("name"),
-                row.getString("center_id"), row.getBoolean("active"));
+                row.getString("center_id"), row.getString("account_id"), row.getBoolean("active"));
     }
 }

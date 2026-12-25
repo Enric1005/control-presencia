@@ -9,7 +9,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class JsonEmployeeSerializerTest {
-    private static final Employee employee = new Employee("1", "000123", "Ana", "office", true);
+    private static final Employee employee = new Employee("1", "000123", "Ana", "office", "account-1", true);
     private static final String json = "{\"id\":\"1\",\"code\":\"000123\",\"name\":\"Ana\",\"centerId\":\"office\",\"active\":true}";
     private final JsonEmployeeSerializer serializer = new JsonEmployeeSerializer();
 

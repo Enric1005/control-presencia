@@ -28,7 +28,7 @@ class ChangeTeamOperationTest {
 
     @BeforeEach
     void addEmployeeAndTeams() {
-        employees.add(new Employee("ana", "000123", "Ana", "office", true));
+        employees.add(new Employee("ana", "000123", "Ana", "office", "account-1", true));
         teams.add(new Team("kitchen", "Cocina"));
         teams.add(new Team("bar", "Barra"));
     }

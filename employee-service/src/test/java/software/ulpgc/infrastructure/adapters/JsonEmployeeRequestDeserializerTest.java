@@ -11,15 +11,17 @@ class JsonEmployeeRequestDeserializerTest {
 
     @Test
     void readsAnEmployee() {
-        assertThat(deserializer.deserialize("{\"code\":\" 000123 \",\"name\":\" Ana \",\"centerId\":\"office\"}"))
-                .contains(new EmployeeRequest("000123", "Ana", "office"));
+        assertThat(deserializer.deserialize("{\"code\":\" 000123 \",\"name\":\" Ana \",\"centerId\":\"office\",\"email\":\" ana@example.com \",\"password\":\"password-1\"}"))
+                .contains(new EmployeeRequest("000123", "Ana", "office", "ana@example.com", "password-1"));
     }
 
     @Test
     void missingDataOrBrokenJsonIsEmpty() {
-        assertThat(deserializer.deserialize("{\"name\":\"Ana\",\"centerId\":\"office\"}")).isEmpty();
-        assertThat(deserializer.deserialize("{\"code\":\"000123\",\"centerId\":\"office\"}")).isEmpty();
-        assertThat(deserializer.deserialize("{\"code\":\"000123\",\"name\":\"Ana\"}")).isEmpty();
+        assertThat(deserializer.deserialize("{\"name\":\"Ana\",\"centerId\":\"office\",\"email\":\" ana@example.com \",\"password\":\"password-1\"}")).isEmpty();
+        assertThat(deserializer.deserialize("{\"code\":\"000123\",\"centerId\":\"office\",\"email\":\" ana@example.com \",\"password\":\"password-1\"}")).isEmpty();
+        assertThat(deserializer.deserialize("{\"code\":\"000123\",\"name\":\"Ana\",\"email\":\" ana@example.com \",\"password\":\"password-1\"}")).isEmpty();
+        assertThat(deserializer.deserialize("{\"code\":\"000123\",\"name\":\"Ana\",\"centerId\":\"office\",\"email\":\"ana@example.com\"}")).isEmpty();
+        assertThat(deserializer.deserialize("{\"code\":\"000123\",\"name\":\"Ana\",\"centerId\":\"office\",\"password\":\"password-1\"}")).isEmpty();
         assertThat(deserializer.deserialize("{")).isEmpty();
     }
 }

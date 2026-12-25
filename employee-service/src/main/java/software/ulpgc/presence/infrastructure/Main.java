@@ -6,11 +6,13 @@ import io.javalin.http.Context;
 import software.ulpgc.presence.architecture.operations.ChangeTeamOperation;
 import software.ulpgc.presence.architecture.operations.CreateEmployeeOperation;
 import software.ulpgc.presence.architecture.operations.CreateTeamOperation;
+import software.ulpgc.presence.architecture.operations.DeactivateEmployeeOperation;
 import software.ulpgc.presence.architecture.operations.HealthOperation;
 import software.ulpgc.presence.architecture.operations.ListEmployeesOperation;
 import software.ulpgc.presence.architecture.operations.ListTeamMembershipsOperation;
 import software.ulpgc.presence.architecture.operations.ListTeamsOperation;
 import software.ulpgc.presence.architecture.operations.RetrieveEmployeeOperation;
+import software.ulpgc.presence.architecture.ports.AccountDirectory;
 import software.ulpgc.presence.architecture.ports.CenterDirectory;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.EmployeeSerializer;
@@ -20,6 +22,7 @@ import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.TeamMembershipStore;
 import software.ulpgc.presence.architecture.ports.TeamSerializer;
 import software.ulpgc.presence.architecture.ports.TeamStore;
+import software.ulpgc.presence.infrastructure.adapters.HttpAccountDirectory;
 import software.ulpgc.presence.infrastructure.adapters.HttpCenterDirectory;
 import software.ulpgc.presence.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.presence.infrastructure.adapters.JsonEmployeeRequestDeserializer;
@@ -54,6 +57,7 @@ public class Main {
         TeamSerializer teamSerializer = new JsonTeamSerializer();
         EmployeeSerializer employeeSerializer = new JsonEmployeeSerializer();
         CenterDirectory centers = new HttpCenterDirectory(settings.centerServiceUrl());
+        AccountDirectory accounts = new HttpAccountDirectory(settings.authServiceUrl());
         IdGenerator idGenerator = new UuidIdGenerator();
         Clock clock = new SystemClock();
 
@@ -62,9 +66,10 @@ public class Main {
                 new JsonTeamRequestDeserializer(), teams, idGenerator, teamSerializer)));
         config.routes.get("/teams", context -> execute(context, new ListTeamsOperation(teams, teamSerializer)));
         config.routes.post("/employees", context -> execute(context, new CreateEmployeeOperation(
-                new JsonEmployeeRequestDeserializer(), centers, employees, idGenerator, employeeSerializer)));
+                new JsonEmployeeRequestDeserializer(), centers, employees, accounts, idGenerator, employeeSerializer)));
         config.routes.get("/employees", context -> execute(context, new ListEmployeesOperation(employees, employeeSerializer)));
         config.routes.get("/employees/{id}", context -> execute(context, new RetrieveEmployeeOperation(employees, employeeSerializer)));
+        config.routes.post("/employees/{id}/deactivation", context -> execute(context, new DeactivateEmployeeOperation(employees, accounts)));
         config.routes.put("/employees/{id}/team", context -> execute(context, new ChangeTeamOperation(
                 new JsonTeamChangeDeserializer(), employees, clock, centers, memberships, teams, idGenerator)));
         config.routes.get("/team-memberships", context -> execute(context, new ListTeamMembershipsOperation(

@@ -24,10 +24,10 @@ class EmployeeRequestTest {
     }
 
     private EmployeeRequest withCode(String code) {
-        return new EmployeeRequest(code, "Ana", "office");
+        return new EmployeeRequest(code, "Ana", "office", "ana@example.com", "password-1");
     }
 
     private EmployeeRequest withName(String name) {
-        return new EmployeeRequest("000123", name, "office");
+        return new EmployeeRequest("000123", name, "office", "ana@example.com", "password-1");
     }
 }
