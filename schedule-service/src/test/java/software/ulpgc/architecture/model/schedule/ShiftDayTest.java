@@ -1,8 +1,8 @@
-package software.ulpgc.architecture.model;
+package software.ulpgc.architecture.model.schedule;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.ShiftDay;
 import software.ulpgc.presence.architecture.model.TimeSlot;
+import software.ulpgc.presence.architecture.model.schedule.ShiftDay;
 
 import java.time.LocalTime;
 

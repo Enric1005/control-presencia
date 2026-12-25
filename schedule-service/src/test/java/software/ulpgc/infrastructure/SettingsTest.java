@@ -11,11 +11,14 @@ class SettingsTest {
 
     @Test
     void usesDefaultsForLocalDevelopment() {
-        assertThat(Settings.from(Map.of())).isEqualTo(new Settings(8080));
+        assertThat(Settings.from(Map.of())).isEqualTo(new Settings(8080, "jdbc:mysql://localhost:3308/schedule", "presence", ""));
     }
 
     @Test
-    void readsThePortFromTheEnvironment() {
-        assertThat(Settings.from(Map.of("PORT", "9090"))).isEqualTo(new Settings(9090));
+    void readsTheValuesFromTheEnvironment() {
+        Settings settings = Settings.from(Map.of(
+                "PORT", "9090", "MYSQL_URL", "jdbc:mysql://mysql:3306/schedule", "MYSQL_USER", "user", "MYSQL_PASSWORD", "secret"));
+
+        assertThat(settings).isEqualTo(new Settings(9090, "jdbc:mysql://mysql:3306/schedule", "user", "secret"));
     }
 }

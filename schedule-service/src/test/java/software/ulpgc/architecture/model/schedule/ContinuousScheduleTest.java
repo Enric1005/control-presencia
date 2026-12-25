@@ -1,9 +1,9 @@
-package software.ulpgc.architecture.model;
+package software.ulpgc.architecture.model.schedule;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.ContinuousSchedule;
-import software.ulpgc.presence.architecture.model.Schedule;
 import software.ulpgc.presence.architecture.model.TimeSlot;
+import software.ulpgc.presence.architecture.model.schedule.ContinuousSchedule;
+import software.ulpgc.presence.architecture.model.schedule.Schedule;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;

@@ -1,10 +1,10 @@
-package software.ulpgc.architecture.model;
+package software.ulpgc.architecture.model.schedule;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.RotatingSchedule;
-import software.ulpgc.presence.architecture.model.Schedule;
-import software.ulpgc.presence.architecture.model.ShiftDay;
 import software.ulpgc.presence.architecture.model.TimeSlot;
+import software.ulpgc.presence.architecture.model.schedule.RotatingSchedule;
+import software.ulpgc.presence.architecture.model.schedule.Schedule;
+import software.ulpgc.presence.architecture.model.schedule.ShiftDay;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

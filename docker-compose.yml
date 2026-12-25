@@ -62,6 +62,9 @@ services:
     build: ./schedule-service
     environment:
       JAVA_TOOL_OPTIONS: -Xmx128m
+      MYSQL_URL: jdbc:mysql://mysql:3306/schedule
+      MYSQL_USER: ${MYSQL_USER:-presence}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
 
   presence-frontend:
     build: ./presence-frontend

@@ -1,4 +1,6 @@
-package software.ulpgc.presence.architecture.model;
+package software.ulpgc.presence.architecture.model.schedule;
+
+import software.ulpgc.presence.architecture.model.TimeSlot;
 
 import java.time.LocalDate;
 import java.util.List;

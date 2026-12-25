@@ -3,15 +3,15 @@ package software.ulpgc.architecture.domain;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presence.architecture.domain.WorkdayPlanner;
 import software.ulpgc.presence.architecture.model.AssignedSchedule;
-import software.ulpgc.presence.architecture.model.ContinuousSchedule;
 import software.ulpgc.presence.architecture.model.ExpectedSlot;
 import software.ulpgc.presence.architecture.model.Guard;
-import software.ulpgc.presence.architecture.model.RotatingSchedule;
 import software.ulpgc.presence.architecture.model.ScheduleException;
-import software.ulpgc.presence.architecture.model.ShiftDay;
 import software.ulpgc.presence.architecture.model.TimeSlot;
 import software.ulpgc.presence.architecture.model.Workday;
 import software.ulpgc.presence.architecture.model.WorkdaySlot;
+import software.ulpgc.presence.architecture.model.schedule.ContinuousSchedule;
+import software.ulpgc.presence.architecture.model.schedule.RotatingSchedule;
+import software.ulpgc.presence.architecture.model.schedule.ShiftDay;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
