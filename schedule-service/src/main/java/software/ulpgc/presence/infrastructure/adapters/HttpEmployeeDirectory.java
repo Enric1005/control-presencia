@@ -25,6 +25,13 @@ public class HttpEmployeeDirectory implements EmployeeDirectory {
     }
 
     @Override
+    public String centerOf(String employeeId) {
+        HttpResponse<String> answer = service.getAsManager("/employees/" + employeeId);
+        if (answer.statusCode() != ok) throw service.unexpected(answer);
+        return JsonParser.parseString(answer.body()).getAsJsonObject().get("centerId").getAsString();
+    }
+
+    @Override
     public boolean hasTeam(String teamId) {
         HttpResponse<String> answer = service.getAsManager("/teams");
         if (answer.statusCode() != ok) throw service.unexpected(answer);

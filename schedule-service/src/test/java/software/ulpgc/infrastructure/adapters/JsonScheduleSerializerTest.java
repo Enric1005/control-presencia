@@ -1,7 +1,7 @@
 package software.ulpgc.infrastructure.adapters;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.infrastructure.adapters.JsonScheduleSerializer;
 
 import java.util.List;

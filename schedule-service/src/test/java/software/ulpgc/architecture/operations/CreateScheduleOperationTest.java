@@ -1,11 +1,11 @@
 package software.ulpgc.architecture.operations;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.SavedSchedule;
-import software.ulpgc.presence.architecture.model.ScheduleRequest;
-import software.ulpgc.presence.architecture.model.TimeSlot;
 import software.ulpgc.presence.architecture.model.schedule.ContinuousSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.model.schedule.Schedule;
+import software.ulpgc.presence.architecture.model.schedule.ScheduleRequest;
+import software.ulpgc.presence.architecture.model.workday.TimeSlot;
 import software.ulpgc.presence.architecture.operations.CreateScheduleOperation;
 import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.ScheduleStore;

@@ -1,8 +1,8 @@
 package software.ulpgc.presence.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.Assignment;
-import software.ulpgc.presence.architecture.model.AssignmentRequest;
-import software.ulpgc.presence.architecture.model.SavedAssignment;
+import software.ulpgc.presence.architecture.model.assignment.Assignment;
+import software.ulpgc.presence.architecture.model.assignment.AssignmentRequest;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
 import software.ulpgc.presence.architecture.operations.support.Caller;
 import software.ulpgc.presence.architecture.ports.AssignmentRequestDeserializer;
 import software.ulpgc.presence.architecture.ports.AssignmentSerializer;

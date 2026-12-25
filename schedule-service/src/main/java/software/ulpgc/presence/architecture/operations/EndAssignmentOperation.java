@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.SavedAssignment;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
 import software.ulpgc.presence.architecture.operations.support.Caller;
 import software.ulpgc.presence.architecture.ports.AssignmentStore;
 import software.ulpgc.presence.architecture.ports.EndDateDeserializer;

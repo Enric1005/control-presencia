@@ -2,7 +2,7 @@ package software.ulpgc.architecture.operations;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.operations.RetrieveScheduleOperation;
 import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.ScheduleStore;

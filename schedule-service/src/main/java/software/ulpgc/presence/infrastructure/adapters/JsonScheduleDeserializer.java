@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import software.ulpgc.presence.architecture.model.TimeSlot;
 import software.ulpgc.presence.architecture.model.schedule.ContinuousSchedule;
 import software.ulpgc.presence.architecture.model.schedule.RotatingSchedule;
 import software.ulpgc.presence.architecture.model.schedule.Schedule;
@@ -13,7 +12,6 @@ import software.ulpgc.presence.architecture.model.schedule.SplitSchedule;
 import software.ulpgc.presence.architecture.ports.ScheduleDeserializer;
 
 import java.time.DayOfWeek;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,8 +32,8 @@ public class JsonScheduleDeserializer implements ScheduleDeserializer {
     private Schedule scheduleIn(JsonObject json) {
         boolean worksOnHolidays = json.get("worksOnHolidays").getAsBoolean();
         return switch (json.get("type").getAsString()) {
-            case "CONTINUOUS" -> new ContinuousSchedule(workingDaysIn(json), slotIn(json.get("slot")), worksOnHolidays);
-            case "SPLIT" -> new SplitSchedule(workingDaysIn(json), slotsIn(json.getAsJsonArray("slots")), worksOnHolidays);
+            case "CONTINUOUS" -> new ContinuousSchedule(workingDaysIn(json), JsonTimeSlots.slotIn(json.get("slot")), worksOnHolidays);
+            case "SPLIT" -> new SplitSchedule(workingDaysIn(json), JsonTimeSlots.slotsIn(json.getAsJsonArray("slots")), worksOnHolidays);
             case "ROTATING" -> new RotatingSchedule(cycleIn(json.getAsJsonArray("cycle")), worksOnHolidays);
             default -> throw new IllegalArgumentException("Unknown schedule type");
         };
@@ -50,27 +48,11 @@ public class JsonScheduleDeserializer implements ScheduleDeserializer {
         return days;
     }
 
-    private List<TimeSlot> slotsIn(JsonArray json) {
-        List<TimeSlot> slots = new ArrayList<>();
-        for (JsonElement slot : json) {
-            slots.add(slotIn(slot));
-        }
-        return slots;
-    }
-
     private List<ShiftDay> cycleIn(JsonArray json) {
         List<ShiftDay> cycle = new ArrayList<>();
         for (JsonElement day : json) {
-            cycle.add(day.isJsonNull() ? ShiftDay.free() : ShiftDay.working(slotIn(day)));
+            cycle.add(day.isJsonNull() ? ShiftDay.free() : ShiftDay.working(JsonTimeSlots.slotIn(day)));
         }
         return cycle;
-    }
-
-    private TimeSlot slotIn(JsonElement json) {
-        return new TimeSlot(timeIn(json, "start"), timeIn(json, "end"));
-    }
-
-    private LocalTime timeIn(JsonElement slot, String field) {
-        return LocalTime.parse(slot.getAsJsonObject().get(field).getAsString());
     }
 }

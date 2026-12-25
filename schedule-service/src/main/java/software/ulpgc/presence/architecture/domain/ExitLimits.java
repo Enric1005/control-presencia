@@ -1,7 +1,7 @@
 package software.ulpgc.presence.architecture.domain;
 
-import software.ulpgc.presence.architecture.model.ExpectedSlot;
-import software.ulpgc.presence.architecture.model.WorkdaySlot;
+import software.ulpgc.presence.architecture.model.workday.ExpectedSlot;
+import software.ulpgc.presence.architecture.model.workday.WorkdaySlot;
 
 import java.time.Duration;
 import java.time.Instant;

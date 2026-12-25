@@ -2,9 +2,9 @@ package software.ulpgc.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presence.architecture.domain.ExitLimits;
-import software.ulpgc.presence.architecture.model.ExpectedSlot;
-import software.ulpgc.presence.architecture.model.TimeSlot;
-import software.ulpgc.presence.architecture.model.WorkdaySlot;
+import software.ulpgc.presence.architecture.model.workday.ExpectedSlot;
+import software.ulpgc.presence.architecture.model.workday.TimeSlot;
+import software.ulpgc.presence.architecture.model.workday.WorkdaySlot;
 
 import java.time.Instant;
 import java.time.LocalDate;

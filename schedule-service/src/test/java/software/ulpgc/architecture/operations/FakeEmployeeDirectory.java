@@ -10,6 +10,11 @@ public record FakeEmployeeDirectory(String knownEmployeeId, String knownTeamId) 
     }
 
     @Override
+    public String centerOf(String employeeId) {
+        return "center-of-" + employeeId;
+    }
+
+    @Override
     public boolean hasTeam(String teamId) {
         return knownTeamId.equals(teamId);
     }

@@ -62,6 +62,7 @@ services:
     build: ./schedule-service
     environment:
       JAVA_TOOL_OPTIONS: -Xmx128m
+      CENTER_SERVICE_URL: http://nginx/internal/center-service
       EMPLOYEE_SERVICE_URL: http://nginx/internal/employee-service
       MYSQL_URL: jdbc:mysql://mysql:3306/schedule
       MYSQL_USER: ${MYSQL_USER:-presence}

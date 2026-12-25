@@ -1,6 +1,6 @@
 package software.ulpgc.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.SavedAssignment;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
 import software.ulpgc.presence.architecture.ports.AssignmentSerializer;
 
 import java.util.List;

@@ -1,11 +1,11 @@
 package software.ulpgc.infrastructure.adapters;
 
-import software.ulpgc.presence.architecture.model.TimeSlot;
 import software.ulpgc.presence.architecture.model.schedule.ContinuousSchedule;
 import software.ulpgc.presence.architecture.model.schedule.RotatingSchedule;
 import software.ulpgc.presence.architecture.model.schedule.Schedule;
 import software.ulpgc.presence.architecture.model.schedule.ShiftDay;
 import software.ulpgc.presence.architecture.model.schedule.SplitSchedule;
+import software.ulpgc.presence.architecture.model.workday.TimeSlot;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;

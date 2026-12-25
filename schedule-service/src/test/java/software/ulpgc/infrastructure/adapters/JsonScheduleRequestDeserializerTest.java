@@ -1,7 +1,7 @@
 package software.ulpgc.infrastructure.adapters;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.ScheduleRequest;
+import software.ulpgc.presence.architecture.model.schedule.ScheduleRequest;
 import software.ulpgc.presence.infrastructure.adapters.JsonScheduleRequestDeserializer;
 
 import static org.assertj.core.api.Assertions.assertThat;

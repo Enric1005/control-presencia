@@ -2,8 +2,8 @@ package software.ulpgc.presence.infrastructure.adapters;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import software.ulpgc.presence.architecture.model.Assignment;
-import software.ulpgc.presence.architecture.model.SavedAssignment;
+import software.ulpgc.presence.architecture.model.assignment.Assignment;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
 import software.ulpgc.presence.architecture.ports.AssignmentSerializer;
 
 import java.util.List;

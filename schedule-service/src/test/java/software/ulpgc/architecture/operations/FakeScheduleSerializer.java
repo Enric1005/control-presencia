@@ -1,6 +1,6 @@
 package software.ulpgc.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.ports.ScheduleSerializer;
 
 import java.util.List;

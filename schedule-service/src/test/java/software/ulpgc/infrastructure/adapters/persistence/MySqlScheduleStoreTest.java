@@ -5,7 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import software.ulpgc.infrastructure.adapters.ScheduleExamples;
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.model.schedule.Schedule;
 import software.ulpgc.presence.architecture.ports.ScheduleStore;
 import software.ulpgc.presence.infrastructure.adapters.JsonScheduleDeserializer;

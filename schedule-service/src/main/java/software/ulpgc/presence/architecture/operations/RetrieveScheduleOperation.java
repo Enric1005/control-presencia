@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.operations.support.Caller;
 import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.ScheduleSerializer;

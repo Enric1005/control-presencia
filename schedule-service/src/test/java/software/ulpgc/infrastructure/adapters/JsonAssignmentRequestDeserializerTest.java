@@ -1,7 +1,7 @@
 package software.ulpgc.infrastructure.adapters;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.AssignmentRequest;
+import software.ulpgc.presence.architecture.model.assignment.AssignmentRequest;
 import software.ulpgc.presence.infrastructure.adapters.JsonAssignmentRequestDeserializer;
 
 import java.time.LocalDate;

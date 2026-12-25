@@ -29,6 +29,13 @@ class HttpEmployeeDirectoryTest {
     }
 
     @Test
+    void readsTheCenterOfAnEmployee() throws IOException {
+        try (FakeService service = FakeService.answering(200, "{\"centerId\":\"office\"}")) {
+            assertThat(directoryOf(service).centerOf("ana")).isEqualTo("office");
+        }
+    }
+
+    @Test
     void findsATeamAmongAll() throws IOException {
         try (FakeService service = FakeService.answering(200, "[{\"id\":\"kitchen\"},{\"id\":\"bar\"}]")) {
             assertThat(directoryOf(service).hasTeam("bar")).isTrue();

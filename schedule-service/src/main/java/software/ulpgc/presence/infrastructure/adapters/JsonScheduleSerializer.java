@@ -3,7 +3,7 @@ package software.ulpgc.presence.infrastructure.adapters;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.ports.ScheduleSerializer;
 
 import java.util.List;

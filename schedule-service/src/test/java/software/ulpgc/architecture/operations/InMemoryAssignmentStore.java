@@ -1,7 +1,7 @@
 package software.ulpgc.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.Assignment;
-import software.ulpgc.presence.architecture.model.SavedAssignment;
+import software.ulpgc.presence.architecture.model.assignment.Assignment;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
 import software.ulpgc.presence.architecture.ports.AssignmentStore;
 
 import java.time.LocalDate;

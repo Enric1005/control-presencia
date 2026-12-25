@@ -1,11 +1,11 @@
 package software.ulpgc.presence.architecture.domain;
 
-import software.ulpgc.presence.architecture.model.AssignedSchedule;
-import software.ulpgc.presence.architecture.model.ExpectedSlot;
-import software.ulpgc.presence.architecture.model.Guard;
-import software.ulpgc.presence.architecture.model.ScheduleException;
-import software.ulpgc.presence.architecture.model.TimeSlot;
-import software.ulpgc.presence.architecture.model.Workday;
+import software.ulpgc.presence.architecture.model.assignment.AssignedSchedule;
+import software.ulpgc.presence.architecture.model.exception.ScheduleException;
+import software.ulpgc.presence.architecture.model.guard.Guard;
+import software.ulpgc.presence.architecture.model.workday.ExpectedSlot;
+import software.ulpgc.presence.architecture.model.workday.TimeSlot;
+import software.ulpgc.presence.architecture.model.workday.Workday;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

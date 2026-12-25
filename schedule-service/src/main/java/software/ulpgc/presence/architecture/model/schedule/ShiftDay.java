@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.model.schedule;
 
-import software.ulpgc.presence.architecture.model.TimeSlot;
+import software.ulpgc.presence.architecture.model.workday.TimeSlot;
 
 import java.util.List;
 import java.util.Optional;

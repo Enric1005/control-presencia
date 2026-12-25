@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.ports;
 
-import software.ulpgc.presence.architecture.model.SavedAssignment;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.ports;
 
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 
 import java.util.List;
 

@@ -1,7 +1,7 @@
 package software.ulpgc.presence.architecture.operations;
 
-import software.ulpgc.presence.architecture.model.SavedSchedule;
-import software.ulpgc.presence.architecture.model.ScheduleRequest;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.ScheduleRequest;
 import software.ulpgc.presence.architecture.operations.support.Caller;
 import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.Operation;

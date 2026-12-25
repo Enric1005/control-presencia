@@ -1,6 +1,6 @@
 package software.ulpgc.presence.architecture.ports;
 
-import software.ulpgc.presence.architecture.model.ScheduleRequest;
+import software.ulpgc.presence.architecture.model.schedule.ScheduleRequest;
 
 import java.util.Optional;
 

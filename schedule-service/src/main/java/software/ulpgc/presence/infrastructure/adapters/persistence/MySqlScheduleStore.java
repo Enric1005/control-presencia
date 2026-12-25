@@ -1,6 +1,6 @@
 package software.ulpgc.presence.infrastructure.adapters.persistence;
 
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.ports.ScheduleStore;
 
 import java.sql.ResultSet;

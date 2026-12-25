@@ -2,10 +2,10 @@ package software.ulpgc.architecture.operations;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.presence.architecture.model.Assignment;
-import software.ulpgc.presence.architecture.model.AssignmentRequest;
-import software.ulpgc.presence.architecture.model.SavedAssignment;
-import software.ulpgc.presence.architecture.model.SavedSchedule;
+import software.ulpgc.presence.architecture.model.assignment.Assignment;
+import software.ulpgc.presence.architecture.model.assignment.AssignmentRequest;
+import software.ulpgc.presence.architecture.model.assignment.SavedAssignment;
+import software.ulpgc.presence.architecture.model.schedule.SavedSchedule;
 import software.ulpgc.presence.architecture.operations.AssignScheduleOperation;
 import software.ulpgc.presence.architecture.ports.AssignmentStore;
 import software.ulpgc.presence.architecture.ports.Operation;
