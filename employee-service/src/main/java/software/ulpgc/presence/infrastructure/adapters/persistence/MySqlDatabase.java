@@ -5,6 +5,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class MySqlDatabase {
@@ -26,6 +28,10 @@ public class MySqlDatabase {
         return run(connection -> firstOf(statement(connection, sql, values).executeQuery(), reader));
     }
 
+    public <T> List<T> findAll(RowReader<T> reader, String sql, Object... values) {
+        return run(connection -> allOf(statement(connection, sql, values).executeQuery(), reader));
+    }
+
     private <T> T run(SqlAction<T> action) {
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
             return action.run(connection);
@@ -45,6 +51,14 @@ public class MySqlDatabase {
     private <T> Optional<T> firstOf(ResultSet rows, RowReader<T> reader) throws SQLException {
         if (!rows.next()) return Optional.empty();
         return Optional.of(reader.read(rows));
+    }
+
+    private <T> List<T> allOf(ResultSet rows, RowReader<T> reader) throws SQLException {
+        List<T> all = new ArrayList<>();
+        while (rows.next()) {
+            all.add(reader.read(rows));
+        }
+        return List.copyOf(all);
     }
 
     public interface RowReader<T> {

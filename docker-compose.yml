@@ -51,6 +51,7 @@ services:
     build: ./employee-service
     environment:
       JAVA_TOOL_OPTIONS: -Xmx128m
+      CENTER_SERVICE_URL: http://nginx/internal/center-service
       MYSQL_URL: jdbc:mysql://mysql:3306/employee
       MYSQL_USER: ${MYSQL_USER:-presence}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}

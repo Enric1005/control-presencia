@@ -3,9 +3,29 @@ package software.ulpgc.presence.infrastructure;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.presence.architecture.operations.CreateEmployeeOperation;
+import software.ulpgc.presence.architecture.operations.CreateTeamOperation;
 import software.ulpgc.presence.architecture.operations.HealthOperation;
+import software.ulpgc.presence.architecture.operations.ListEmployeesOperation;
+import software.ulpgc.presence.architecture.operations.ListTeamsOperation;
+import software.ulpgc.presence.architecture.operations.RetrieveEmployeeOperation;
+import software.ulpgc.presence.architecture.ports.CenterDirectory;
+import software.ulpgc.presence.architecture.ports.EmployeeSerializer;
+import software.ulpgc.presence.architecture.ports.EmployeeStore;
+import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.Operation;
+import software.ulpgc.presence.architecture.ports.TeamSerializer;
+import software.ulpgc.presence.architecture.ports.TeamStore;
+import software.ulpgc.presence.infrastructure.adapters.HttpCenterDirectory;
 import software.ulpgc.presence.infrastructure.adapters.JavalinContextInput;
+import software.ulpgc.presence.infrastructure.adapters.JsonEmployeeRequestDeserializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonEmployeeSerializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonTeamRequestDeserializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonTeamSerializer;
+import software.ulpgc.presence.infrastructure.adapters.UuidIdGenerator;
+import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlDatabase;
+import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlEmployeeStore;
+import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlTeamStore;
 
 public class Main {
     private static final System.Logger logger = System.getLogger(Main.class.getName());
@@ -15,11 +35,26 @@ public class Main {
 
     static void main() {
         Settings settings = Settings.from(System.getenv());
-        Javalin.create(Main::init).start(settings.port());
+        Javalin.create(config -> init(config, settings)).start(settings.port());
     }
 
-    private static void init(JavalinConfig config) {
+    private static void init(JavalinConfig config, Settings settings) {
+        MySqlDatabase database = new MySqlDatabase(settings.mysqlUrl(), settings.mysqlUser(), settings.mysqlPassword());
+        TeamStore teams = new MySqlTeamStore(database).createTableIfMissing();
+        EmployeeStore employees = new MySqlEmployeeStore(database).createTableIfMissing();
+        TeamSerializer teamSerializer = new JsonTeamSerializer();
+        EmployeeSerializer employeeSerializer = new JsonEmployeeSerializer();
+        CenterDirectory centers = new HttpCenterDirectory(settings.centerServiceUrl());
+        IdGenerator idGenerator = new UuidIdGenerator();
+
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
+        config.routes.post("/teams", context -> execute(context, new CreateTeamOperation(
+                new JsonTeamRequestDeserializer(), teams, idGenerator, teamSerializer)));
+        config.routes.get("/teams", context -> execute(context, new ListTeamsOperation(teams, teamSerializer)));
+        config.routes.post("/employees", context -> execute(context, new CreateEmployeeOperation(
+                new JsonEmployeeRequestDeserializer(), centers, employees, idGenerator, employeeSerializer)));
+        config.routes.get("/employees", context -> execute(context, new ListEmployeesOperation(employees, employeeSerializer)));
+        config.routes.get("/employees/{id}", context -> execute(context, new RetrieveEmployeeOperation(employees, employeeSerializer)));
     }
 
     private static void execute(Context context, Operation operation) {
