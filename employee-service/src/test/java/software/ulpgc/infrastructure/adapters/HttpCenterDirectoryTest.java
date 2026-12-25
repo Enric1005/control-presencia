@@ -5,6 +5,7 @@ import software.ulpgc.presence.architecture.ports.CenterDirectory;
 import software.ulpgc.presence.infrastructure.adapters.HttpCenterDirectory;
 
 import java.io.IOException;
+import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -48,6 +49,20 @@ class HttpCenterDirectoryTest {
         service.close();
 
         assertThatThrownBy(() -> directoryOf(service).exists("office-1")).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void readsTheZoneOfTheCenter() throws IOException {
+        try (FakeService service = FakeService.answering(200, "{\"timeZone\":\"Atlantic/Canary\"}")) {
+            assertThat(directoryOf(service).zoneOf("office-1")).isEqualTo(ZoneId.of("Atlantic/Canary"));
+        }
+    }
+
+    @Test
+    void theZoneOfAMissingCenterIsAFailure() throws IOException {
+        try (FakeService service = FakeService.answering(404, "")) {
+            assertThatThrownBy(() -> directoryOf(service).zoneOf("office-1")).isInstanceOf(IllegalStateException.class);
+        }
     }
 
     private static CenterDirectory directoryOf(FakeService service) {

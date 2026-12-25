@@ -56,7 +56,7 @@ class CreateEmployeeOperationTest {
     }
 
     private Operation.Output create(Optional<EmployeeRequest> request, String role) {
-        return new CreateEmployeeOperation(body -> request, "office"::equals, employees, () -> "employee-1", new FakeEmployeeSerializer())
+        return new CreateEmployeeOperation(body -> request, new FakeCenterDirectory("office"), employees, () -> "employee-1", new FakeEmployeeSerializer())
                 .execute(new FakeInput("", Map.of(), Map.of(), Map.of("X-Role", role)));
     }
 }
