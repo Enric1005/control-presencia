@@ -40,7 +40,7 @@ public class CreateGuardOperation implements Operation {
         if (request.isEmpty()) return Output.badRequest(missingReason);
         if (!request.get().endsAfterStarting()) return Output.badRequest(Guard.endBeforeStartReason);
         if (request.get().isTooLong()) return Output.badRequest(Guard.tooLongReason);
-        if (!employees.hasEmployee(request.get().employeeId())) return Output.notFound(employeeReason);
+        if (employees.find(request.get().employeeId()).isEmpty()) return Output.notFound(employeeReason);
         return create(request.get().toGuard());
     }
 

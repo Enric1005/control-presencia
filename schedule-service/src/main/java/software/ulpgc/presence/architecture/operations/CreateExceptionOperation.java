@@ -43,7 +43,7 @@ public class CreateExceptionOperation implements Operation {
         if (!request.get().hasValidReason()) return Output.badRequest(reasonReason);
         if (!request.get().hasValidDates()) return Output.badRequest(ScheduleException.endBeforeStartReason);
         if (!request.get().hasValidSlots()) return Output.badRequest(slotsReason);
-        if (!employees.hasEmployee(request.get().employeeId())) return Output.notFound(employeeReason);
+        if (employees.find(request.get().employeeId()).isEmpty()) return Output.notFound(employeeReason);
         return create(request.get().toException());
     }
 

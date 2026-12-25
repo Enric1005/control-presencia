@@ -63,4 +63,16 @@ class MySqlTeamMembershipStoreTest {
         assertThat(store.findBetween(firstOfJune, firstOfJune)).containsExactly(bar);
         assertThat(store.findBetween(firstOfJune.minusDays(1), firstOfJune)).containsExactly(endedKitchen, bar);
     }
+
+    @Test
+    void endingAllKeepsWhatHadFinishedAndForgetsWhatHadNotStarted() {
+        store.save(endedKitchen);
+        store.save(bar);
+
+        store.endAllOf(employeeId, firstOfJune);
+        assertThat(store.findBetween(firstOfJune.minusDays(1), firstOfJune.plusYears(1))).containsExactly(endedKitchen, bar.endingOn(firstOfJune));
+
+        store.endAllOf(employeeId, firstOfJune.minusDays(1));
+        assertThat(store.findBetween(firstOfJune.minusDays(1), firstOfJune.plusYears(1))).containsExactly(endedKitchen);
+    }
 }

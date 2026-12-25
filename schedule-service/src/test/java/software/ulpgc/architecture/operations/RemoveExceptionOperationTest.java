@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.presence.architecture.model.exception.SavedException;
 import software.ulpgc.presence.architecture.model.exception.ScheduleException;
 import software.ulpgc.presence.architecture.operations.RemoveExceptionOperation;
+import software.ulpgc.presence.architecture.ports.CenterDirectory;
 import software.ulpgc.presence.architecture.ports.ExceptionStore;
 import software.ulpgc.presence.architecture.ports.Operation;
 
@@ -13,12 +14,14 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class RemoveExceptionOperationTest {
     private static final LocalDate first = LocalDate.of(2027, 8, 1);
     private static final Instant midnightInTheCanaries = Instant.parse("2027-07-31T23:00:00Z");
+    private final CenterDirectory centers = new FakeCenterDirectory(Map.of("center-of-ana", ZoneId.of("Atlantic/Canary")), Set.of());
     private final ExceptionStore exceptions = new InMemoryExceptionStore();
 
     @BeforeEach
@@ -49,11 +52,7 @@ class RemoveExceptionOperationTest {
     }
 
     private Operation.Output remove(String id, Instant now, String role) {
-        return new RemoveExceptionOperation(exceptions, new FakeEmployeeDirectory("ana", "bar"), this::zoneOf, () -> now)
+        return new RemoveExceptionOperation(exceptions, new FakeEmployeeDirectory("ana", "bar"), centers, () -> now)
                 .execute(new FakeInput("", Map.of("id", id), Map.of(), Map.of("X-Role", role)));
-    }
-
-    private ZoneId zoneOf(String centerId) {
-        return ZoneId.of(centerId.equals("center-of-ana") ? "Atlantic/Canary" : "UTC");
     }
 }

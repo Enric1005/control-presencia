@@ -54,7 +54,7 @@ public class AssignScheduleOperation implements Operation {
     }
 
     private boolean isForAnUnknownEmployee(AssignmentRequest request) {
-        return request.employeeId().isPresent() && !employees.hasEmployee(request.employeeId().get());
+        return request.employeeId().isPresent() && employees.find(request.employeeId().get()).isEmpty();
     }
 
     private boolean isForAnUnknownTeam(AssignmentRequest request) {

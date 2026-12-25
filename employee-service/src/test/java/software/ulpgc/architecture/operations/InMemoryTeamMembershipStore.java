@@ -30,6 +30,16 @@ public class InMemoryTeamMembershipStore implements TeamMembershipStore {
         memberships.add(membership);
     }
 
+    @Override
+    public void endAllOf(String employeeId, LocalDate lastDay) {
+        memberships.removeIf(membership -> membership.employeeId().equals(employeeId) && membership.from().isAfter(lastDay));
+        memberships.replaceAll(membership -> continues(membership, employeeId, lastDay) ? membership.endingOn(lastDay) : membership);
+    }
+
+    private boolean continues(TeamMembership membership, String employeeId, LocalDate lastDay) {
+        return membership.employeeId().equals(employeeId) && membership.reaches(lastDay.plusDays(1));
+    }
+
     public List<TeamMembership> all() {
         return List.copyOf(memberships);
     }

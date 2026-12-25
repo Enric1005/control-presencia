@@ -25,6 +25,9 @@ public class MySqlTeamMembershipStore implements TeamMembershipStore {
     private static final String selectBetween = """
             SELECT * FROM team_memberships WHERE from_date <= ? AND (to_date IS NULL OR to_date >= ?)
             ORDER BY employee_id, from_date""";
+    private static final String deleteLater = "DELETE FROM team_memberships WHERE employee_id = ? AND from_date > ?";
+    private static final String endCurrent = """
+            UPDATE team_memberships SET to_date = ? WHERE employee_id = ? AND (to_date IS NULL OR to_date > ?)""";
     private final MySqlDatabase database;
 
     public MySqlTeamMembershipStore(MySqlDatabase database) {
@@ -49,6 +52,12 @@ public class MySqlTeamMembershipStore implements TeamMembershipStore {
     @Override
     public void save(TeamMembership membership) {
         database.update(save, membership.id(), membership.employeeId(), membership.teamId(), membership.from(), membership.to().orElse(null));
+    }
+
+    @Override
+    public void endAllOf(String employeeId, LocalDate lastDay) {
+        database.update(deleteLater, employeeId, lastDay);
+        database.update(endCurrent, lastDay, employeeId, lastDay);
     }
 
     private TeamMembership membershipIn(ResultSet row) throws SQLException {

@@ -69,7 +69,8 @@ public class Main {
                 new JsonEmployeeRequestDeserializer(), centers, employees, accounts, idGenerator, employeeSerializer)));
         config.routes.get("/employees", context -> execute(context, new ListEmployeesOperation(employees, employeeSerializer)));
         config.routes.get("/employees/{id}", context -> execute(context, new RetrieveEmployeeOperation(employees, employeeSerializer)));
-        config.routes.post("/employees/{id}/deactivation", context -> execute(context, new DeactivateEmployeeOperation(employees, accounts)));
+        config.routes.post("/employees/{id}/deactivation", context -> execute(context, new DeactivateEmployeeOperation(
+                employees, accounts, memberships, centers, clock)));
         config.routes.put("/employees/{id}/team", context -> execute(context, new ChangeTeamOperation(
                 new JsonTeamChangeDeserializer(), employees, clock, centers, memberships, teams, idGenerator)));
         config.routes.get("/team-memberships", context -> execute(context, new ListTeamMembershipsOperation(

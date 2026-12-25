@@ -39,7 +39,7 @@ public class RemoveExceptionOperation implements Operation {
     }
 
     private LocalDate todayFor(String employeeId) {
-        ZoneId zone = centers.zoneOf(employees.centerOf(employeeId));
+        ZoneId zone = centers.zoneOf(employees.find(employeeId).orElseThrow().centerId());
         return clock.now().atZone(zone).toLocalDate();
     }
 }

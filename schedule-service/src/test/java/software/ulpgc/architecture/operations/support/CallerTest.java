@@ -14,11 +14,17 @@ class CallerTest {
     void onlyTheManagerRoleIsAManager() {
         assertThat(callerWith(Map.of("X-Role", "MANAGER")).isManager()).isTrue();
         assertThat(callerWith(Map.of("X-Role", "EMPLOYEE")).isManager()).isFalse();
+        assertThat(callerWith(Map.of()).isManager()).isFalse();
     }
 
     @Test
-    void aCallerWithoutRoleIsNotAManager() {
-        assertThat(callerWith(Map.of()).isManager()).isFalse();
+    void aManagerSeesEveryoneAndAnEmployeeOnlyThemselves() {
+        Caller employee = callerWith(Map.of("X-Role", "EMPLOYEE", "X-Employee-Id", "employee-1"));
+
+        assertThat(callerWith(Map.of("X-Role", "MANAGER")).canSee("employee-1")).isTrue();
+        assertThat(employee.canSee("employee-1")).isTrue();
+        assertThat(employee.canSee("employee-2")).isFalse();
+        assertThat(callerWith(Map.of()).canSee("employee-1")).isFalse();
     }
 
     private Caller callerWith(Map<String, String> headers) {

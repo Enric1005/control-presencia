@@ -10,4 +10,5 @@ public interface TeamMembershipStore {
     Optional<TeamMembership> findLast(String employeeId);
     List<TeamMembership> findBetween(LocalDate from, LocalDate to);
     void save(TeamMembership membership);
+    void endAllOf(String employeeId, LocalDate lastDay);
 }
