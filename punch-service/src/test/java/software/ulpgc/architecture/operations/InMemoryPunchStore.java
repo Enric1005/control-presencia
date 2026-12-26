@@ -1,0 +1,37 @@
+package software.ulpgc.architecture.operations;
+
+import software.ulpgc.presence.architecture.model.OpenEntry;
+import software.ulpgc.presence.architecture.model.Punch;
+import software.ulpgc.presence.architecture.ports.PunchStore;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+public class InMemoryPunchStore implements PunchStore {
+    private final List<Punch> punches = new ArrayList<>();
+    private final Map<String, OpenEntry> openEntries = new HashMap<>();
+
+    @Override
+    public Optional<OpenEntry> findOpenEntry(String employeeId) {
+        return Optional.ofNullable(openEntries.get(employeeId));
+    }
+
+    @Override
+    public boolean recordEntry(OpenEntry entry) {
+        if (openEntries.putIfAbsent(entry.punch().employeeId(), entry) != null) return false;
+        return punches.add(entry.punch());
+    }
+
+    @Override
+    public boolean recordExit(Punch exit) {
+        if (openEntries.remove(exit.employeeId()) == null) return false;
+        return punches.add(exit);
+    }
+
+    public List<Punch> punches() {
+        return List.copyOf(punches);
+    }
+}
