@@ -4,6 +4,7 @@ import software.ulpgc.presence.architecture.model.OpenEntry;
 import software.ulpgc.presence.architecture.model.Punch;
 import software.ulpgc.presence.architecture.ports.PunchStore;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,6 +30,11 @@ public class InMemoryPunchStore implements PunchStore {
     public boolean recordExit(Punch exit) {
         if (openEntries.remove(exit.employeeId()) == null) return false;
         return punches.add(exit);
+    }
+
+    @Override
+    public List<OpenEntry> findEntriesToClose(Instant now) {
+        return openEntries.values().stream().filter(entry -> !entry.closeAt().isAfter(now)).toList();
     }
 
     public List<Punch> punches() {

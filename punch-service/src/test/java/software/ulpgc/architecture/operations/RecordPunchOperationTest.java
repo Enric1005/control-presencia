@@ -153,5 +153,10 @@ class RecordPunchOperationTest {
         public boolean recordExit(Punch exit) {
             return false;
         }
+
+        @Override
+        public List<OpenEntry> findEntriesToClose(Instant now) {
+            return List.of();
+        }
     }
 }
