@@ -68,6 +68,15 @@ services:
       MYSQL_USER: ${MYSQL_USER:-presence}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
 
+  punch-service:
+    <<: *service
+    build: ./punch-service
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+      MYSQL_URL: jdbc:mysql://mysql:3306/punch
+      MYSQL_USER: ${MYSQL_USER:-presence}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+
   presence-frontend:
     build: ./presence-frontend
     restart: on-failure
