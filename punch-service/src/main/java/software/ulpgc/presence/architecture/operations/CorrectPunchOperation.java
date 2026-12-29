@@ -4,6 +4,7 @@ import software.ulpgc.presence.architecture.model.CorrectionRequest;
 import software.ulpgc.presence.architecture.model.Punch;
 import software.ulpgc.presence.architecture.model.PunchOrigin;
 import software.ulpgc.presence.architecture.operations.support.Caller;
+import software.ulpgc.presence.architecture.operations.support.PunchEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.CorrectionDeserializer;
 import software.ulpgc.presence.architecture.ports.IdGenerator;
@@ -26,14 +27,16 @@ public class CorrectPunchOperation implements Operation {
     private final Clock clock;
     private final IdGenerator ids;
     private final PunchSerializer serializer;
+    private final PunchEvents events;
 
     public CorrectPunchOperation(CorrectionDeserializer deserializer, PunchStore store, Clock clock, IdGenerator ids,
-                                 PunchSerializer serializer) {
+                                 PunchSerializer serializer, PunchEvents events) {
         this.deserializer = deserializer;
         this.store = store;
         this.clock = clock;
         this.ids = ids;
         this.serializer = serializer;
+        this.events = events;
     }
 
     @Override
@@ -53,6 +56,7 @@ public class CorrectPunchOperation implements Operation {
         if (request.at().isAfter(now)) return Output.badRequest(futureReason);
         Punch correction = correctionOf(original, request, caller, now);
         if (!store.recordCorrection(correction)) return Output.conflict(alreadyCorrectedReason);
+        events.publish(correction);
         return Output.created(serializer.serialize(correction));
     }
 

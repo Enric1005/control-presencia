@@ -7,6 +7,7 @@ import software.ulpgc.presence.architecture.model.PunchOrigin;
 import software.ulpgc.presence.architecture.model.PunchType;
 import software.ulpgc.presence.architecture.model.WorkdaySlot;
 import software.ulpgc.presence.architecture.operations.support.Caller;
+import software.ulpgc.presence.architecture.operations.support.PunchEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.Operation;
@@ -33,15 +34,17 @@ public class RecordPunchOperation implements Operation {
     private final Clock clock;
     private final IdGenerator ids;
     private final PunchSerializer serializer;
+    private final PunchEvents events;
 
     public RecordPunchOperation(PunchTypeDeserializer deserializer, PunchStore store, WorkdayCalendar calendar,
-                                Clock clock, IdGenerator ids, PunchSerializer serializer) {
+                                Clock clock, IdGenerator ids, PunchSerializer serializer, PunchEvents events) {
         this.deserializer = deserializer;
         this.store = store;
         this.calendar = calendar;
         this.clock = clock;
         this.ids = ids;
         this.serializer = serializer;
+        this.events = events;
     }
 
     @Override
@@ -66,7 +69,9 @@ public class RecordPunchOperation implements Operation {
     private Output recordEntry(String employeeId, WorkdaySlot slot, Instant now) {
         Punch entry = punchOf(PunchType.IN, employeeId, slot.workdayDate(), slot.startsAt(), now);
         boolean recorded = store.recordEntry(new OpenEntry(entry, slot.exitAt(), slot.closeAt()));
-        return recorded ? Output.created(serializer.serialize(entry)) : Output.conflict(alreadyInReason);
+        if (!recorded) return Output.conflict(alreadyInReason);
+        events.publish(entry);
+        return Output.created(serializer.serialize(entry));
     }
 
     private Output leave(String employeeId, Instant now) {
@@ -74,7 +79,9 @@ public class RecordPunchOperation implements Operation {
         if (open.isEmpty()) return Output.conflict(notInReason);
         Punch entry = open.get().punch();
         Punch exit = punchOf(PunchType.OUT, employeeId, entry.workdayDate(), entry.slotStart(), now);
-        return store.recordExit(exit) ? Output.created(serializer.serialize(exit)) : Output.conflict(notInReason);
+        if (!store.recordExit(exit)) return Output.conflict(notInReason);
+        events.publish(exit);
+        return Output.created(serializer.serialize(exit));
     }
 
     private Punch punchOf(PunchType type, String employeeId, LocalDate workdayDate, Instant slotStart, Instant now) {

@@ -8,6 +8,7 @@ import software.ulpgc.presence.architecture.model.PunchOrigin;
 import software.ulpgc.presence.architecture.model.PunchType;
 import software.ulpgc.presence.architecture.model.WorkdaySlot;
 import software.ulpgc.presence.architecture.operations.support.Caller;
+import software.ulpgc.presence.architecture.operations.support.PunchEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.ManualPunchDeserializer;
@@ -37,15 +38,17 @@ public class RecordManualPunchOperation implements Operation {
     private final Clock clock;
     private final IdGenerator ids;
     private final PunchSerializer serializer;
+    private final PunchEvents events;
 
     public RecordManualPunchOperation(ManualPunchDeserializer deserializer, PunchStore store, WorkdayCalendar calendar,
-                                      Clock clock, IdGenerator ids, PunchSerializer serializer) {
+                                      Clock clock, IdGenerator ids, PunchSerializer serializer, PunchEvents events) {
         this.deserializer = deserializer;
         this.store = store;
         this.calendar = calendar;
         this.clock = clock;
         this.ids = ids;
         this.serializer = serializer;
+        this.events = events;
     }
 
     @Override
@@ -71,7 +74,9 @@ public class RecordManualPunchOperation implements Operation {
     private Output recordEntry(ManualPunchRequest request, WorkdaySlot slot, Caller caller) {
         Punch entry = punchOf(request, slot.workdayDate(), slot.startsAt(), caller);
         boolean recorded = store.recordEntry(new OpenEntry(entry, slot.exitAt(), slot.closeAt()));
-        return recorded ? Output.created(serializer.serialize(entry)) : Output.conflict(alreadyInReason);
+        if (!recorded) return Output.conflict(alreadyInReason);
+        events.publish(entry);
+        return Output.created(serializer.serialize(entry));
     }
 
     private Output leave(ManualPunchRequest request, Caller caller) {
@@ -80,7 +85,9 @@ public class RecordManualPunchOperation implements Operation {
         Punch entry = open.get().punch();
         if (request.at().isBefore(entry.at())) return Output.badRequest(exitBeforeEntryReason);
         Punch exit = punchOf(request, entry.workdayDate(), entry.slotStart(), caller);
-        return store.recordExit(exit) ? Output.created(serializer.serialize(exit)) : Output.conflict(notInReason);
+        if (!store.recordExit(exit)) return Output.conflict(notInReason);
+        events.publish(exit);
+        return Output.created(serializer.serialize(exit));
     }
 
     private Punch punchOf(ManualPunchRequest request, LocalDate workdayDate, Instant slotStart, Caller caller) {

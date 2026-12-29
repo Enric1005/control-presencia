@@ -7,10 +7,12 @@ import software.ulpgc.presence.architecture.model.PunchOrigin;
 import software.ulpgc.presence.architecture.model.PunchType;
 import software.ulpgc.presence.architecture.model.WorkdaySlot;
 import software.ulpgc.presence.architecture.operations.RecordManualPunchOperation;
+import software.ulpgc.presence.architecture.operations.support.PunchEvents;
 import software.ulpgc.presence.architecture.ports.Operation;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +26,7 @@ class RecordManualPunchOperationTest {
     private static final Map<String, String> manager = Map.of("X-Role", "MANAGER", "X-Account-Id", "account");
     private static final WorkdaySlot slot = new WorkdaySlot(LocalDate.of(2027, 5, 3), startsAt, endsAt, endsAt, now);
     private final InMemoryPunchStore store = new InMemoryPunchStore();
+    private final List<Punch> announced = new ArrayList<>();
     private List<WorkdaySlot> slots = List.of(slot);
 
     @Test
@@ -32,6 +35,7 @@ class RecordManualPunchOperationTest {
         assertThat(record(PunchType.OUT, endsAt, manager).status()).isEqualTo(201);
 
         assertThat(store.punches()).containsExactly(manual(PunchType.IN, startsAt), manual(PunchType.OUT, endsAt));
+        assertThat(announced).isEqualTo(store.punches());
         assertThat(store.findOpenEntry("ana")).isEmpty();
     }
 
@@ -95,6 +99,6 @@ class RecordManualPunchOperationTest {
 
     private Operation.Output execute(Optional<ManualPunchRequest> request, Map<String, String> headers) {
         return new RecordManualPunchOperation(body -> request, store, (employeeId, at) -> slots, () -> now,
-                () -> "manual", new FakePunchSerializer()).execute(new FakeInput("", Map.of(), Map.of(), headers));
+                () -> "manual", new FakePunchSerializer(), new PunchEvents(List.of(announced::add))).execute(new FakeInput("", Map.of(), Map.of(), headers));
     }
 }

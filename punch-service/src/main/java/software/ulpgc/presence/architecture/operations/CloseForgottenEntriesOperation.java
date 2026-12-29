@@ -4,9 +4,9 @@ import software.ulpgc.presence.architecture.model.OpenEntry;
 import software.ulpgc.presence.architecture.model.Punch;
 import software.ulpgc.presence.architecture.model.PunchOrigin;
 import software.ulpgc.presence.architecture.model.PunchType;
+import software.ulpgc.presence.architecture.operations.support.PunchEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.IdGenerator;
-import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.PunchStore;
 
 import java.time.Instant;
@@ -16,12 +16,13 @@ public class CloseForgottenEntriesOperation {
     private final PunchStore store;
     private final Clock clock;
     private final IdGenerator generator;
+    private final PunchEvents events;
 
-
-    public CloseForgottenEntriesOperation(PunchStore store, Clock clock, IdGenerator generator) {
+    public CloseForgottenEntriesOperation(PunchStore store, Clock clock, IdGenerator generator, PunchEvents events) {
         this.store = store;
         this.clock = clock;
         this.generator = generator;
+        this.events = events;
     }
 
     public void execute() {
@@ -29,8 +30,10 @@ public class CloseForgottenEntriesOperation {
         for (OpenEntry entry : store.findEntriesToClose(now)) close(entry, now);
     }
 
-    private void close(OpenEntry entry, Instant now){
-        store.recordExit(exitOf(entry, now));
+    private void close(OpenEntry entry, Instant now) {
+        Punch exit = exitOf(entry, now);
+        boolean recorded = store.recordExit(exit);
+        if (recorded) events.publish(exit);
     }
 
     private Punch exitOf(OpenEntry entry, Instant now) {

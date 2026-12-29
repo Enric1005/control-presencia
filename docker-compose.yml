@@ -75,8 +75,11 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx128m
       MYSQL_URL: jdbc:mysql://mysql:3306/punch
       SCHEDULE_SERVICE_URL: http://nginx/internal/schedule-service
+      DATALAKE_PATH: /datalake
       MYSQL_USER: ${MYSQL_USER:-presence}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+    volumes:
+      - ./datalake:/datalake
 
   presence-frontend:
     build: ./presence-frontend

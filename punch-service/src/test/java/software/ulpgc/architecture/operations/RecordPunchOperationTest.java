@@ -7,11 +7,13 @@ import software.ulpgc.presence.architecture.model.PunchOrigin;
 import software.ulpgc.presence.architecture.model.PunchType;
 import software.ulpgc.presence.architecture.model.WorkdaySlot;
 import software.ulpgc.presence.architecture.operations.RecordPunchOperation;
+import software.ulpgc.presence.architecture.operations.support.PunchEvents;
 import software.ulpgc.presence.architecture.ports.Operation;
 import software.ulpgc.presence.architecture.ports.PunchStore;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,7 @@ class RecordPunchOperationTest {
     private static final WorkdaySlot morning = slot("2027-05-03", "2027-05-03T08:00:00Z", "2027-05-03T15:00:00Z");
     private static final WorkdaySlot night = slot("2027-05-08", "2027-05-08T23:00:00Z", "2027-05-09T07:00:00Z");
     private final InMemoryPunchStore store = new InMemoryPunchStore();
+    private final List<Punch> announced = new ArrayList<>();
     private List<WorkdaySlot> slots = List.of(morning);
 
     @Test
@@ -46,6 +49,23 @@ class RecordPunchOperationTest {
         assertThat(punch("OUT", "2027-05-03T15:10:00Z")).isEqualTo(Operation.Output.created("OUT ana"));
         assertThat(store.punches()).hasSize(2);
         assertThat(store.findOpenEntry("ana")).isEmpty();
+    }
+
+    @Test
+    void announcesEachPunchItRecords() {
+        punch("IN", "2027-05-03T07:55:00Z");
+        punch("OUT", "2027-05-03T15:00:00Z");
+
+        assertThat(announced).extracting(Punch::type).containsExactly(PunchType.IN, PunchType.OUT);
+        assertThat(announced).isEqualTo(store.punches());
+    }
+
+    @Test
+    void doesNotAnnounceWhatItDoesNotRecord() {
+        punch("OUT", "2027-05-03T08:00:00Z");
+        operationOver(new OvertakenStore(Optional.empty()), "2027-05-03T08:00:00Z").execute(input("IN"));
+
+        assertThat(announced).isEmpty();
     }
 
     @Test
@@ -122,7 +142,7 @@ class RecordPunchOperationTest {
 
     private RecordPunchOperation operationOver(PunchStore punches, String now) {
         return new RecordPunchOperation(RecordPunchOperationTest::typeNamed, punches, (employeeId, at) -> slots,
-                () -> Instant.parse(now), () -> "generated", new FakePunchSerializer());
+                () -> Instant.parse(now), () -> "generated", new FakePunchSerializer(), new PunchEvents(List.of(announced::add)));
     }
 
     private static Optional<PunchType> typeNamed(String body) {
