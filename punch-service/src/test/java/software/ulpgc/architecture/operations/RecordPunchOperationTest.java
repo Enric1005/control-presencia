@@ -122,7 +122,7 @@ class RecordPunchOperationTest {
 
     private RecordPunchOperation operationOver(PunchStore punches, String now) {
         return new RecordPunchOperation(RecordPunchOperationTest::typeNamed, punches, (employeeId, at) -> slots,
-                () -> Instant.parse(now), () -> "generated", punch -> punch.type() + " " + punch.employeeId());
+                () -> Instant.parse(now), () -> "generated", new FakePunchSerializer());
     }
 
     private static Optional<PunchType> typeNamed(String body) {
@@ -157,6 +157,11 @@ class RecordPunchOperationTest {
         @Override
         public Optional<Punch> find(String id) {
             return Optional.empty();
+        }
+
+        @Override
+        public List<Punch> findBetween(String employeeId, LocalDate from, LocalDate to) {
+            return List.of();
         }
 
         @Override

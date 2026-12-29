@@ -34,7 +34,7 @@ class CorrectPunchOperationTest {
     void recordsAnotherPunchAndKeepsTheOriginal() {
         Operation.Output output = correct("original", "2027-05-03T08:00:00Z", manager);
 
-        assertThat(output).isEqualTo(Operation.Output.created("correction"));
+        assertThat(output).isEqualTo(Operation.Output.created("IN ana"));
         assertThat(store.punches()).containsExactly(original, new Punch("correction", "ana", original.workdayDate(),
                 original.slotStart(), PunchType.IN, Instant.parse("2027-05-03T08:00:00Z"), now, PunchOrigin.MANUAL,
                 Optional.of("account"), Optional.of("Se olvidó"), Optional.of("original")));
@@ -82,7 +82,7 @@ class CorrectPunchOperationTest {
 
     private Operation.Output correct(String id, String body, Map<String, String> headers) {
         return new CorrectPunchOperation(CorrectPunchOperationTest::requestAt, store, () -> now, () -> "correction",
-                Punch::id).execute(new FakeInput(body, Map.of("id", id), Map.of(), headers));
+                new FakePunchSerializer()).execute(new FakeInput(body, Map.of("id", id), Map.of(), headers));
     }
 
     private static Optional<CorrectionRequest> requestAt(String body) {

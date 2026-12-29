@@ -3,9 +3,27 @@ package software.ulpgc.presence.infrastructure;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.presence.architecture.operations.CorrectPunchOperation;
 import software.ulpgc.presence.architecture.operations.HealthOperation;
+import software.ulpgc.presence.architecture.operations.RecordManualPunchOperation;
+import software.ulpgc.presence.architecture.operations.RecordPunchOperation;
+import software.ulpgc.presence.architecture.operations.RetrievePunchesOperation;
+import software.ulpgc.presence.architecture.ports.Clock;
+import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.Operation;
+import software.ulpgc.presence.architecture.ports.PunchSerializer;
+import software.ulpgc.presence.architecture.ports.PunchStore;
+import software.ulpgc.presence.architecture.ports.WorkdayCalendar;
+import software.ulpgc.presence.infrastructure.adapters.HttpWorkdayCalendar;
 import software.ulpgc.presence.infrastructure.adapters.JavalinContextInput;
+import software.ulpgc.presence.infrastructure.adapters.JsonCorrectionDeserializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonManualPunchDeserializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonPunchSerializer;
+import software.ulpgc.presence.infrastructure.adapters.JsonPunchTypeDeserializer;
+import software.ulpgc.presence.infrastructure.adapters.SystemClock;
+import software.ulpgc.presence.infrastructure.adapters.UuidIdGenerator;
+import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlDatabase;
+import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlPunchStore;
 
 public class Main {
     private static final System.Logger logger = System.getLogger(Main.class.getName());
@@ -15,11 +33,25 @@ public class Main {
 
     static void main() {
         Settings settings = Settings.from(System.getenv());
-        Javalin.create(Main::init).start(settings.port());
+        Javalin.create(config -> init(config, settings)).start(settings.port());
     }
 
-    private static void init(JavalinConfig config) {
+    private static void init(JavalinConfig config, Settings settings) {
+        MySqlDatabase database = new MySqlDatabase(settings.mysqlUrl(), settings.mysqlUser(), settings.mysqlPassword());
+        PunchStore punches = new MySqlPunchStore(database).createTablesIfMissing();
+        WorkdayCalendar calendar = new HttpWorkdayCalendar(settings.scheduleServiceUrl());
+        PunchSerializer serializer = new JsonPunchSerializer();
+        IdGenerator ids = new UuidIdGenerator();
+        Clock clock = new SystemClock();
+
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
+        config.routes.post("/punches", context -> execute(context, new RecordPunchOperation(
+                new JsonPunchTypeDeserializer(), punches, calendar, clock, ids, serializer)));
+        config.routes.get("/punches", context -> execute(context, new RetrievePunchesOperation(punches, serializer)));
+        config.routes.post("/manual-punches", context -> execute(context, new RecordManualPunchOperation(
+                new JsonManualPunchDeserializer(), punches, calendar, clock, ids, serializer)));
+        config.routes.post("/punches/{id}/correction", context -> execute(context, new CorrectPunchOperation(
+                new JsonCorrectionDeserializer(), punches, clock, ids, serializer)));
     }
 
     private static void execute(Context context, Operation operation) {

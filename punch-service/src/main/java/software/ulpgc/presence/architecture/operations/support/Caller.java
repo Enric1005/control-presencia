@@ -14,6 +14,10 @@ public record Caller(Optional<String> role, Optional<String> accountId, Optional
         return role.filter("MANAGER"::equals).isPresent();
     }
 
+    public boolean canSee(String employee) {
+        return isManager() || is(employee);
+    }
+
     public boolean is(String employee) {
         return employeeId.filter(employee::equals).isPresent();
     }

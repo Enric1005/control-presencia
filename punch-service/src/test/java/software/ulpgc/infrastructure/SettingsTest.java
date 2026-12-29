@@ -11,14 +11,16 @@ class SettingsTest {
 
     @Test
     void usesDefaultsForLocalDevelopment() {
-        assertThat(Settings.from(Map.of())).isEqualTo(new Settings(8080, "jdbc:mysql://localhost:3308/punch", "presence", ""));
+        assertThat(Settings.from(Map.of())).isEqualTo(new Settings(8080, "jdbc:mysql://localhost:3308/punch", "presence", "",
+                "http://nginx/internal/schedule-service"));
     }
 
     @Test
     void readsTheValuesFromTheEnvironment() {
         Settings settings = Settings.from(Map.of(
-                "PORT", "9090", "MYSQL_URL", "jdbc:mysql://mysql:3306/punch", "MYSQL_USER", "user", "MYSQL_PASSWORD", "secret"));
+                "PORT", "9090", "MYSQL_URL", "jdbc:mysql://mysql:3306/punch", "MYSQL_USER", "user", "MYSQL_PASSWORD", "secret",
+                "SCHEDULE_SERVICE_URL", "http://schedules"));
 
-        assertThat(settings).isEqualTo(new Settings(9090, "jdbc:mysql://mysql:3306/punch", "user", "secret"));
+        assertThat(settings).isEqualTo(new Settings(9090, "jdbc:mysql://mysql:3306/punch", "user", "secret", "http://schedules"));
     }
 }

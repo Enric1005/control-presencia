@@ -95,6 +95,6 @@ class RecordManualPunchOperationTest {
 
     private Operation.Output execute(Optional<ManualPunchRequest> request, Map<String, String> headers) {
         return new RecordManualPunchOperation(body -> request, store, (employeeId, at) -> slots, () -> now,
-                () -> "manual", Punch::id).execute(new FakeInput("", Map.of(), Map.of(), headers));
+                () -> "manual", new FakePunchSerializer()).execute(new FakeInput("", Map.of(), Map.of(), headers));
     }
 }

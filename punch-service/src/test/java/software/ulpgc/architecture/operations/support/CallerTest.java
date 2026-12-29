@@ -28,6 +28,15 @@ class CallerTest {
     }
 
     @Test
+    void anEmployeeSeesOnlyTheirOwnAndAManagerSeesAll() {
+        Caller employee = Caller.of(new FakeInput("", Map.of(), Map.of(), Map.of("X-Role", "EMPLOYEE", "X-Employee-Id", "ana")));
+        Caller manager = Caller.of(new FakeInput("", Map.of(), Map.of(), Map.of("X-Role", "MANAGER")));
+        assertThat(employee.canSee("ana")).isTrue();
+        assertThat(employee.canSee("luis")).isFalse();
+        assertThat(manager.canSee("luis")).isTrue();
+    }
+
+    @Test
     void anAccountWithoutEmployeeHasNone() {
         assertThat(Caller.of(FakeInput.empty()).employeeId()).isEmpty();
     }

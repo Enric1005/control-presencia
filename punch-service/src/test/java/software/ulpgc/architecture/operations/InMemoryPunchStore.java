@@ -5,6 +5,7 @@ import software.ulpgc.presence.architecture.model.Punch;
 import software.ulpgc.presence.architecture.ports.PunchStore;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +36,12 @@ public class InMemoryPunchStore implements PunchStore {
     @Override
     public Optional<Punch> find(String id) {
         return punches.stream().filter(punch -> punch.id().equals(id)).findFirst();
+    }
+
+    @Override
+    public List<Punch> findBetween(String employeeId, LocalDate from, LocalDate to) {
+        return punches.stream().filter(punch -> punch.employeeId().equals(employeeId))
+                .filter(punch -> !punch.workdayDate().isBefore(from) && !punch.workdayDate().isAfter(to)).toList();
     }
 
     @Override
