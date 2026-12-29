@@ -20,7 +20,6 @@ public class JsonEmployeeRequestDeserializer implements EmployeeRequestDeseriali
 
     private EmployeeRequest requestIn(JsonObject json) {
         return new EmployeeRequest(
-                json.get("code").getAsString().strip(),
                 json.get("name").getAsString().strip(),
                 json.get("centerId").getAsString().strip(),
                 json.get("email").getAsString().strip(),

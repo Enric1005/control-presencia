@@ -1,0 +1,71 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 26px;
+  font-size: 13px;
+}
+
+.hours {
+  position: relative;
+  height: 20px;
+  color: var(--accent-soft);
+}
+
+.hours span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.track {
+  position: relative;
+  height: 46px;
+  overflow: hidden;
+  background: var(--accent-mid);
+  border-radius: 10px;
+}
+
+.track span {
+  position: absolute;
+  inset: 0 auto;
+  overflow: hidden;
+  min-width: 3px;
+  text-indent: 10px;
+  font-weight: 700;
+  line-height: 46px;
+  white-space: nowrap;
+  border-radius: 10px;
+}
+
+.expected {
+  background: var(--accent-slot);
+}
+
+.worked {
+  color: var(--workday-ink);
+  background: var(--surface);
+}
+
+.now {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background: var(--punch);
+}
+
+.now span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  font-weight: 700;
+  color: var(--punch);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 760px) {
+  .hours span:nth-child(even) {
+    display: none;
+  }
+}

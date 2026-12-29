@@ -1,0 +1,24 @@
+<form class="panel" (ngSubmit)="save()">
+  <h2>Nuevo horario</h2>
+  <div class="types" role="group" aria-label="Tipo de horario">
+    @for (option of kinds; track option.label) {
+      <button type="button" [attr.aria-pressed]="kind() === option" (click)="kind.set(option)">
+        {{ option.label }}
+      </button>
+    }
+  </div>
+  <label class="field">
+    Nombre
+    <input name="name" [(ngModel)]="name" />
+  </label>
+  <ng-container *ngComponentOutlet="kind().fields; inputs: { draft: kind().draft }" />
+  <label class="option">
+    <input name="worksOnHolidays" type="checkbox" [(ngModel)]="worksOnHolidays" />
+    Se trabaja también en festivo
+  </label>
+  <app-form-end
+    [failure]="submission.failure()"
+    [isSending]="submission.isSending()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

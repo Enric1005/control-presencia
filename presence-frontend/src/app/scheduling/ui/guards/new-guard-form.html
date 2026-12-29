@@ -1,0 +1,30 @@
+<form class="panel" (ngSubmit)="save()">
+  <h2>Nueva guardia</h2>
+  <app-employee-field [employees]="directory().activeEmployees" [(employeeId)]="employeeId" />
+  <div class="row">
+    <label class="field">
+      Empieza el día
+      <input name="startDate" type="date" [(ngModel)]="startDate" />
+    </label>
+    <label class="field">
+      Empieza a las
+      <input name="startTime" type="time" [(ngModel)]="startTime" />
+    </label>
+  </div>
+  <div class="row">
+    <label class="field">
+      Termina el día
+      <input name="endDate" type="date" [(ngModel)]="endDate" />
+    </label>
+    <label class="field">
+      Termina a las
+      <input name="endTime" type="time" [(ngModel)]="endTime" />
+    </label>
+  </div>
+  <p class="hint">Como máximo 24 horas. Si coincide con su turno, cuenta la guardia.</p>
+  <app-form-end
+    [failure]="submission.failure()"
+    [isSending]="submission.isSending()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

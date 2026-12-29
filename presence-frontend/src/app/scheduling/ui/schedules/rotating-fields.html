@@ -1,0 +1,30 @@
+<div class="stack">
+  <div>
+    <span class="title">Ciclo que se repite</span>
+    <ol>
+      @for (shift of shifts(); track $index) {
+        <li [class]="shift.kind">
+          <strong>Día {{ $index + 1 }}</strong
+          >{{ shift.hours }}
+        </li>
+      } @empty {
+        <li class="hint">Añade los días uno a uno, en el orden en que se trabajan.</li>
+      }
+    </ol>
+  </div>
+  <app-slot-fields [(slot)]="slot" />
+  <div class="buttons">
+    <button
+      type="button"
+      class="secondary small"
+      [disabled]="!slot().start || !slot().end"
+      (click)="add(slot())"
+    >
+      Añadir turno
+    </button>
+    <button type="button" class="secondary small" (click)="add(null)">Añadir día libre</button>
+    @if (shifts().length > 0) {
+      <button type="button" class="secondary small" (click)="removeLast()">Quitar el último</button>
+    }
+  </div>
+</div>

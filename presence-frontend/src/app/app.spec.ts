@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
@@ -13,7 +15,12 @@ describe('App', () => {
   beforeEach(async () => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), { provide: sessionService, useClass: MockSessionService }],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: sessionService, useClass: MockSessionService },
+      ],
     });
     fixture = TestBed.createComponent(App);
     router = TestBed.inject(Router);
@@ -43,14 +50,16 @@ describe('App', () => {
     expect(page().querySelector('header')).toBeNull();
   });
 
-  it('signs in and signs out', async () => {
+  it('signs in, opens each module and signs out', async () => {
     await signInWith(mockCredentials.password);
-    expect(router.url).toBe('/');
+    await vi.waitUntil(() => router.url === '/punching');
+    await router.navigateByUrl('/scheduling');
+    expect(router.url).toBe('/scheduling/centers');
+    expect(page().querySelector('nav a[aria-current="page"]')?.textContent?.trim()).toBe('Centros');
 
     page().querySelector<HTMLButtonElement>('header button')!.click();
-    await fixture.whenStable();
+    await vi.waitUntil(() => router.url === '/sign-in');
 
-    expect(router.url).toBe('/sign-in');
     expect(TestBed.inject(CurrentSession).session()).toBeNull();
   });
 

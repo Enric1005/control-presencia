@@ -6,8 +6,6 @@ import { SessionService } from '../ports/session-service';
 export const mockCredentials: Credentials = { email: 'ana@example.com', password: '12345678' };
 export const mockWrongCredentialsReason = 'El correo o la contraseña no son correctos';
 
-const sessionMillis = 7 * 24 * 60 * 60 * 1000;
-
 @Injectable()
 export class MockSessionService implements SessionService {
   private openTokens: readonly string[] = [];
@@ -21,8 +19,9 @@ export class MockSessionService implements SessionService {
     return of({
       token,
       accountId: 'mock-account-1',
-      employeeId: 'mock-employee-1',
-      expiresAt: new Date(Date.now() + sessionMillis).toISOString(),
+      employeeId: 'employee-1',
+      role: 'MANAGER',
+      expiresAt: '2100-01-01T00:00:00Z',
     });
   }
 

@@ -1,0 +1,15 @@
+<article class="panel">
+  <div class="title">
+    <h2>{{ schedule().name }}</h2>
+    <span>{{ summary().type }}</span>
+  </div>
+  <ol>
+    @for (day of summary().days; track $index) {
+      <li [class]="day.kind" [title]="day.name">{{ day.letter }}</li>
+    }
+  </ol>
+  <p>{{ summary().hours }}</p>
+  <p class="hint">
+    {{ schedule().schedule.worksOnHolidays ? 'También en festivo' : 'No se trabaja en festivo' }}
+  </p>
+</article>

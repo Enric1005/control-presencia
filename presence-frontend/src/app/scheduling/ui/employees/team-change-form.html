@@ -1,0 +1,34 @@
+<form (ngSubmit)="change()">
+  <h3>Cambiar de equipo</h3>
+  <label class="field">
+    Equipo nuevo
+    <select name="teamId" [(ngModel)]="teamId">
+      <option value="">Sin equipo</option>
+      @for (team of teams(); track team.id) {
+        <option [value]="team.id">{{ team.name }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Desde
+    <input name="from" type="date" [min]="member().today" [(ngModel)]="from" />
+  </label>
+  <div class="actions">
+    <button type="submit" [disabled]="submission.isSending()">Cambiar</button>
+    <button type="button" class="secondary" (click)="newTeam.set('')">Crear equipo</button>
+  </div>
+</form>
+@if (newTeam() !== null) {
+  <form (ngSubmit)="createTeam()">
+    <label class="field">
+      Nombre del equipo nuevo
+      <input name="newTeam" [ngModel]="newTeam()" (ngModelChange)="newTeam.set($event)" />
+    </label>
+    <button type="submit" class="secondary" [disabled]="submission.isSending()">
+      Guardar equipo
+    </button>
+  </form>
+}
+@if (submission.failure(); as failure) {
+  <p class="failure" role="alert">{{ failure }}</p>
+}

@@ -1,0 +1,36 @@
+<form class="panel" (ngSubmit)="save()">
+  <h2>Nueva excepción</h2>
+  <app-employee-field [employees]="directory().activeEmployees" [(employeeId)]="employeeId" />
+  <div class="row">
+    <label class="field">
+      Primer día
+      <input name="from" type="date" [(ngModel)]="from" />
+    </label>
+    <label class="field">
+      Último día
+      <input name="to" type="date" [(ngModel)]="to" />
+    </label>
+  </div>
+  <div role="radiogroup" aria-label="Qué pasa esos días">
+    <label class="option">
+      <input name="isDayOff" type="radio" [value]="true" [(ngModel)]="isDayOff" />
+      Tiene esos días libres
+    </label>
+    <label class="option">
+      <input name="isDayOff" type="radio" [value]="false" [(ngModel)]="isDayOff" />
+      Trabaja con otras horas
+    </label>
+  </div>
+  @if (!isDayOff()) {
+    <app-slots-editor [minimum]="1" [(slots)]="slots" />
+  }
+  <label class="field">
+    Motivo
+    <input name="reason" [(ngModel)]="reason" />
+  </label>
+  <app-form-end
+    [failure]="submission.failure()"
+    [isSending]="submission.isSending()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

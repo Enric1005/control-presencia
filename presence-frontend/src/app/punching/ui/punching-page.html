@@ -1,0 +1,47 @@
+<h1 class="hidden">Fichar</h1>
+<div class="page">
+  @if (loadFailure(); as failure) {
+    <div class="failure" role="alert">
+      <p>{{ failure }}</p>
+      @if (record()) {
+        <p>Lo que ves puede no estar al día.</p>
+      }
+    </div>
+  }
+  @if (view(); as view) {
+    <section class="clock">
+      <div class="top">
+        <div class="now">
+          <p class="date">{{ view.date }}</p>
+          <p class="time">{{ view.time }}</p>
+          <p class="status">{{ view.status }}</p>
+          <p class="workday">{{ view.workday }}</p>
+        </div>
+        <button type="button" class="punch" [disabled]="isSending()" (click)="punch(view.day)">
+          <app-icon [name]="view.icon" />{{ view.action }}
+        </button>
+      </div>
+      @if (punchFailure(); as failure) {
+        <p class="refused" role="alert">{{ failure }}</p>
+      }
+      @if (view.timeline; as timeline) {
+        <app-hour-line [timeline]="timeline" />
+      }
+    </section>
+    <section class="panel">
+      <h2>Fichajes de hoy</h2>
+      <ul>
+        @for (punch of view.punches; track punch.id) {
+          <li>
+            <span class="hint">{{ punch.label }}</span>
+            <strong>{{ punch.time }}</strong>
+          </li>
+        } @empty {
+          <li class="none hint">Todavía no has fichado hoy.</li>
+        }
+      </ul>
+    </section>
+  } @else if (!loadFailure()) {
+    <p class="hint">Cargando...</p>
+  }
+</div>

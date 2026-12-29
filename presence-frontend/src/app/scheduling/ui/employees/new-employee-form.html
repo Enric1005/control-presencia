@@ -1,0 +1,31 @@
+<form class="panel" autocomplete="off" (ngSubmit)="save()">
+  <h2>Nuevo empleado</h2>
+  <p class="hint">Su código se asigna solo al guardar.</p>
+  <label class="field">
+    Nombre
+    <input name="name" [(ngModel)]="name" />
+  </label>
+  <label class="field">
+    Centro
+    <select name="centerId" [(ngModel)]="centerId">
+      <option value="">Elige un centro</option>
+      @for (center of centers(); track center.id) {
+        <option [value]="center.id">{{ center.name }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Correo
+    <input name="email" inputmode="email" autocomplete="off" [(ngModel)]="email" />
+  </label>
+  <label class="field">
+    Contraseña inicial
+    <input name="password" type="password" autocomplete="new-password" [(ngModel)]="password" />
+    <span class="hint">Mínimo 8 caracteres</span>
+  </label>
+  <app-form-end
+    [failure]="submission.failure()"
+    [isSending]="submission.isSending()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

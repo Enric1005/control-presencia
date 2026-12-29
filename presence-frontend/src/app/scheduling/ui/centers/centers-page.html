@@ -1,0 +1,52 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Centros</h1>
+    <button type="button" (click)="isAdding.set(true)">
+      <app-icon name="plus" />Añadir centro
+    </button>
+  </header>
+  @if (failure(); as failure) {
+    <p class="failure" role="alert">{{ failure }}</p>
+  }
+  <div class="columns" [class.with-panel]="isAdding()">
+    <div class="stack">
+      @if (centers(); as centers) {
+        <label class="field picker">
+          Centro
+          <select [ngModel]="selected()?.id" (ngModelChange)="selectedId.set($event)">
+            @for (center of centers; track center.id) {
+              <option [value]="center.id">{{ center.name }}</option>
+            }
+          </select>
+        </label>
+        <div class="cards">
+          @for (center of centers; track center.id) {
+            <button
+              type="button"
+              class="card"
+              [attr.aria-pressed]="center === selected()"
+              (click)="selectedId.set(center.id)"
+            >
+              <strong>{{ center.name }}</strong>
+              <span class="hint">{{ descriptionOf(center) }}</span>
+            </button>
+          } @empty {
+            <p class="hint">Todavía no hay centros. Añade el primero.</p>
+          }
+        </div>
+        @if (selected(); as center) {
+          <app-center-holidays [center]="center" [description]="descriptionOf(center)" />
+        }
+      } @else if (!failure()) {
+        <p class="hint">Cargando...</p>
+      }
+    </div>
+    @if (isAdding()) {
+      <app-new-center-form
+        class="side"
+        (saved)="showCreated($event)"
+        (cancelled)="isAdding.set(false)"
+      />
+    }
+  </div>
+</div>

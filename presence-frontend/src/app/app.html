@@ -1,7 +1,13 @@
 @if (session()) {
   <header>
-    <a routerLink="/">Control de presencia</a>
-    <button type="button" (click)="signOut()">Salir</button>
+    <nav aria-label="Menú principal">
+      @for (item of menu(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon [name]="item.icon" />{{ item.label }}
+        </a>
+      }
+    </nav>
+    <button type="button" class="secondary small" (click)="signOut()">Salir</button>
   </header>
 }
 <main>

@@ -7,6 +7,8 @@ import software.ulpgc.presence.architecture.operations.CreateEmployeeOperation;
 import software.ulpgc.presence.architecture.ports.EmployeeStore;
 import software.ulpgc.presence.architecture.ports.Operation;
 
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -14,7 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CreateEmployeeOperationTest {
-    private static final EmployeeRequest ana = new EmployeeRequest("000123", "Ana", "office", "ana@example.com", "password-1");
+    private static final EmployeeRequest ana = new EmployeeRequest("Ana", "office", "ana@example.com", "password-1");
+    private final Iterator<String> codes = List.of("000123", "000124").iterator();
     private final EmployeeStore employees = new InMemoryEmployeeStore();
     private final FakeAccountDirectory accounts = new FakeAccountDirectory();
 
@@ -31,32 +34,30 @@ class CreateEmployeeOperationTest {
     }
 
     @Test
-    void rejectsMissingDataAndAnInvalidCodeOrName() {
+    void rejectsMissingDataAndAnInvalidName() {
         assertRejected(create(Optional.empty(), "MANAGER"), Operation.Output.badRequest(CreateEmployeeOperation.missingReason));
-        assertRejected(create(Optional.of(new EmployeeRequest("123", "Ana", "office", "ana@example.com", "password-1")), "MANAGER"),
-                Operation.Output.badRequest(CreateEmployeeOperation.codeReason));
-        assertRejected(create(Optional.of(new EmployeeRequest("000123", " ", "office", "ana@example.com", "password-1")), "MANAGER"),
+        assertRejected(create(Optional.of(new EmployeeRequest(" ", "office", "ana@example.com", "password-1")), "MANAGER"),
                 Operation.Output.badRequest(CreateEmployeeOperation.nameReason));
     }
 
     @Test
     void rejectsAnUnknownCenter() {
-        assertRejected(create(Optional.of(new EmployeeRequest("000123", "Ana", "missing", "ana@example.com", "password-1")), "MANAGER"),
+        assertRejected(create(Optional.of(new EmployeeRequest("Ana", "missing", "ana@example.com", "password-1")), "MANAGER"),
                 Operation.Output.badRequest(CreateEmployeeOperation.centerReason));
     }
 
     @Test
-    void theCodeCannotBeRepeated() {
-        employees.add(new Employee("employee-0", "000123", "Luis", "office", "account-1", true));
+    void skipsTheCodesThatAreTaken() {
+        employees.add(new Employee("employee-0", "000123", "Luis", "office", "account-0", true));
 
-        assertThat(create(Optional.of(ana), "MANAGER")).isEqualTo(Operation.Output.conflict(CreateEmployeeOperation.codeTakenReason));
-        assertThat(employees.findAll()).hasSize(1);
-        assertThat(accounts.open()).isEmpty();
+        create(Optional.of(ana), "MANAGER");
+
+        assertThat(employees.find("employee-1").orElseThrow().code()).isEqualTo("000124");
     }
 
     @Test
     void withoutAnAccountThereIsNoEmployee() {
-        assertRejected(create(Optional.of(new EmployeeRequest("000123", "Ana", "office", FakeAccountDirectory.takenEmail, "password-1")), "MANAGER"),
+        assertRejected(create(Optional.of(new EmployeeRequest("Ana", "office", FakeAccountDirectory.takenEmail, "password-1")), "MANAGER"),
                 Operation.Output.badRequest(FakeAccountDirectory.takenReason));
     }
 
@@ -88,7 +89,7 @@ class CreateEmployeeOperationTest {
 
     private Operation.Output create(Optional<EmployeeRequest> request, String role, EmployeeStore store) {
         return new CreateEmployeeOperation(body -> request, new FakeCenterDirectory("office"), store, accounts,
-                () -> "employee-1", new FakeEmployeeSerializer())
+                () -> "employee-1", codes::next, new FakeEmployeeSerializer())
                 .execute(new FakeInput("", Map.of(), Map.of(), Map.of("X-Role", role)));
     }
 }

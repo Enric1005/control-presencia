@@ -1,0 +1,95 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Empleados</h1>
+    <button type="button" (click)="panel.set('new')">
+      <app-icon name="plus" />Añadir empleado
+    </button>
+  </header>
+  @if (failure(); as failure) {
+    <p class="failure" role="alert">{{ failure }}</p>
+  }
+  @if (staff(); as staff) {
+    <div class="columns" [class.with-panel]="panel() !== 'none'">
+      <div class="stack">
+        <div class="filters">
+          <input
+            type="search"
+            aria-label="Buscar empleado"
+            placeholder="Buscar por nombre o código"
+            [(ngModel)]="search"
+          />
+          <select aria-label="Centro" [(ngModel)]="centerId">
+            <option value="">Todos los centros</option>
+            @for (center of staff.centers; track center.id) {
+              <option [value]="center.id">{{ center.name }}</option>
+            }
+          </select>
+        </div>
+        @if (found().length > 0) {
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Código</th>
+                <th scope="col">Centro</th>
+                <th scope="col">Equipo</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (member of found(); track member.employee.id) {
+                <tr>
+                  <td class="main">
+                    <button type="button" class="link" (click)="open(member)">
+                      {{ member.employee.name }}
+                    </button>
+                  </td>
+                  <td data-label="Código">{{ member.employee.code }}</td>
+                  <td>{{ member.center }}</td>
+                  <td>
+                    {{ member.team ?? 'Sin equipo' }}
+                    @if (member.nextChange; as nextChange) {
+                      <br /><span class="hint">{{ nextChange }}</span>
+                    }
+                  </td>
+                  <td class="action">
+                    <span class="badge" [class.off]="!member.employee.active">
+                      {{ member.employee.active ? 'Activo' : 'De baja' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="hint">
+            {{
+              staff.members.length === 0
+                ? 'Todavía no hay empleados. Añade el primero.'
+                : 'Nadie coincide con la búsqueda.'
+            }}
+          </p>
+        }
+      </div>
+      @if (panel() === 'new') {
+        <app-new-employee-form
+          class="side"
+          [centers]="staff.centers"
+          (saved)="showCreated($event)"
+          (cancelled)="panel.set('none')"
+        />
+      }
+      @if (panel() === 'card' && opened(); as member) {
+        <app-employee-card
+          class="side"
+          [member]="member"
+          [teams]="staff.teams"
+          (changed)="reload()"
+          (closed)="panel.set('none')"
+        />
+      }
+    </div>
+  } @else if (!failure()) {
+    <p class="hint">Cargando...</p>
+  }
+</div>

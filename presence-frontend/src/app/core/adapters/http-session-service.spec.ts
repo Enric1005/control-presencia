@@ -34,12 +34,10 @@ describe('HttpSessionService', () => {
   it('passes on why the sign in failed', async () => {
     const signedIn = firstValueFrom(service.signIn(credentials));
 
-    server
-      .expectOne('/api/sessions')
-      .flush('El correo o la contraseña no son correctos', {
-        status: 401,
-        statusText: 'Unauthorized',
-      });
+    server.expectOne('/api/sessions').flush('El correo o la contraseña no son correctos', {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
 
     await expect(signedIn).rejects.toThrow('El correo o la contraseña no son correctos');
   });

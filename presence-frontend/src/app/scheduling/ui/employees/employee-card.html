@@ -1,0 +1,39 @@
+<section class="panel">
+  <h2>{{ member().employee.name }}</h2>
+  <p class="hint">
+    Código {{ member().employee.code }}<br />
+    {{ member().center }}<br />
+    {{ member().team ?? 'Sin equipo' }}
+    @if (member().nextChange; as nextChange) {
+      <br />{{ nextChange }}
+    }
+  </p>
+  @if (member().employee.active) {
+    <app-team-change-form [member]="member()" [teams]="teams()" (changed)="changed.emit()" />
+    <h3>Dar de baja</h3>
+    <p class="hint">No podrá entrar ni fichar. Sus fichajes se conservan. No se puede deshacer.</p>
+    @if (submission.failure(); as failure) {
+      <p class="failure" role="alert">{{ failure }}</p>
+    }
+    <div class="actions">
+      @if (isConfirming()) {
+        <button
+          type="button"
+          class="danger"
+          [disabled]="submission.isSending()"
+          (click)="deactivate()"
+        >
+          Sí, dar de baja
+        </button>
+        <button type="button" class="secondary" (click)="isConfirming.set(false)">No</button>
+      } @else {
+        <button type="button" class="danger" (click)="isConfirming.set(true)">
+          Dar de baja a este empleado
+        </button>
+      }
+    </div>
+  } @else {
+    <p>Está de baja. Su historial se conserva.</p>
+  }
+  <button type="button" class="secondary" (click)="closed.emit()">Cerrar</button>
+</section>

@@ -1,0 +1,56 @@
+.title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+ol {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+li strong {
+  min-width: 48px;
+}
+
+li.hint {
+  padding: 0;
+}
+
+.morning {
+  color: var(--morning-ink);
+  background: var(--morning);
+}
+
+.evening {
+  color: var(--punch-ink);
+  background: var(--evening);
+}
+
+.night {
+  color: var(--surface);
+  background: var(--accent-dark);
+}
+
+.free {
+  color: var(--muted);
+  background: var(--track);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

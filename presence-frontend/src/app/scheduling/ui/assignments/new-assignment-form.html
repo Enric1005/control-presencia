@@ -1,0 +1,49 @@
+<form class="panel" (ngSubmit)="save()">
+  <h2>Asignar un horario</h2>
+  <label class="field">
+    Horario
+    <select name="scheduleId" [(ngModel)]="scheduleId">
+      <option value="">Elige un horario</option>
+      @for (schedule of directory().schedules; track schedule.id) {
+        <option [value]="schedule.id">{{ schedule.name }}</option>
+      }
+    </select>
+  </label>
+  <div class="row" role="radiogroup" aria-label="Para quién es">
+    <label class="option">
+      <input name="target" type="radio" [value]="true" [(ngModel)]="isForTeam" />Un equipo
+    </label>
+    <label class="option">
+      <input name="target" type="radio" [value]="false" [(ngModel)]="isForTeam" />Un empleado
+    </label>
+  </div>
+  @if (isForTeam()) {
+    <label class="field">
+      Equipo
+      <select name="teamId" [(ngModel)]="teamId">
+        <option value="">Elige un equipo</option>
+        @for (team of directory().teams; track team.id) {
+          <option [value]="team.id">{{ team.name }}</option>
+        }
+      </select>
+    </label>
+  } @else {
+    <app-employee-field [employees]="directory().activeEmployees" [(employeeId)]="employeeId" />
+  }
+  <div class="row">
+    <label class="field">
+      Desde
+      <input name="from" type="date" [(ngModel)]="from" />
+    </label>
+    <label class="field">
+      Hasta (opcional)
+      <input name="to" type="date" [(ngModel)]="to" />
+    </label>
+  </div>
+  <app-form-end
+    action="Asignar"
+    [failure]="submission.failure()"
+    [isSending]="submission.isSending()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

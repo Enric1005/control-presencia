@@ -1,0 +1,54 @@
+<section class="panel">
+  <div class="title">
+    <h2>{{ center().name }}</h2>
+    <p class="hint">{{ description() }}</p>
+  </div>
+  <h3>Próximos festivos</h3>
+  @if (holidays(); as holidays) {
+    @if (holidays.length > 0) {
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Día</th>
+            <th scope="col"><span class="hidden">Quitar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (holiday of holidays; track holiday.date) {
+            <tr>
+              <td class="main">{{ holiday.name }}</td>
+              <td>{{ longDate(holiday.date) }}</td>
+              <td class="action">
+                <button
+                  type="button"
+                  class="secondary small"
+                  [attr.aria-label]="'Quitar ' + holiday.name"
+                  (click)="remove(holiday)"
+                >
+                  Quitar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="hint">No hay festivos apuntados de hoy en adelante.</p>
+    }
+  }
+  <form (ngSubmit)="add()">
+    <label class="field">
+      Día
+      <input name="date" type="date" [min]="firstDay()" [max]="lastDay()" [(ngModel)]="date" />
+    </label>
+    <label class="field name">
+      Nombre del festivo
+      <input name="name" [(ngModel)]="name" />
+    </label>
+    <button type="submit" [disabled]="submission.isSending()">Añadir festivo</button>
+  </form>
+  @if (failure(); as failure) {
+    <p class="failure" role="alert">{{ failure }}</p>
+  }
+</section>

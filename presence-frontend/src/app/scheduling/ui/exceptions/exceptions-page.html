@@ -1,0 +1,58 @@
+@if (failure(); as failure) {
+  <p class="failure" role="alert">{{ failure }}</p>
+}
+@if (board(); as board) {
+  <div class="columns" [class.with-panel]="isAdding()">
+    <div class="stack">
+      <div>
+        <button type="button" (click)="isAdding.set(true)">
+          <app-icon name="plus" />Añadir excepción
+        </button>
+      </div>
+      @if (board.rows.length > 0) {
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Empleado</th>
+              <th scope="col">Días</th>
+              <th scope="col">Qué cambia</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of board.rows; track row.exception.id) {
+              <tr>
+                <td class="main">{{ row.employee }}</td>
+                <td>{{ row.days }}</td>
+                <td>{{ row.change }}</td>
+                <td class="action">
+                  @if (row.hasStarted) {
+                    <span class="hint">Ya empezó</span>
+                  } @else {
+                    <button type="button" class="secondary small" (click)="remove(row.exception)">
+                      Quitar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="hint">
+          No hay excepciones. Sirven para dar días libres o cambiar las horas de unos días.
+        </p>
+      }
+    </div>
+    @if (isAdding()) {
+      <app-new-exception-form
+        class="side"
+        [directory]="board.directory"
+        (saved)="showCreated()"
+        (cancelled)="isAdding.set(false)"
+      />
+    }
+  </div>
+} @else if (!failure()) {
+  <p class="hint">Cargando...</p>
+}

@@ -1,0 +1,67 @@
+@if (failure(); as failure) {
+  <p class="failure" role="alert">{{ failure }}</p>
+}
+@if (board(); as board) {
+  <div class="columns" [class.with-panel]="isAdding() || ending()">
+    <div class="stack">
+      <div>
+        <button type="button" (click)="add()"><app-icon name="plus" />Asignar un horario</button>
+      </div>
+      @if (board.rows.length > 0) {
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Para</th>
+              <th scope="col">Horario</th>
+              <th scope="col">Desde</th>
+              <th scope="col">Hasta</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of board.rows; track row.assignment.id) {
+              <tr>
+                <td class="main">{{ row.target }}</td>
+                <td data-label="Horario">{{ row.schedule }}</td>
+                <td data-label="Desde">{{ row.from }}</td>
+                <td data-label="Hasta">{{ row.to }}</td>
+                <td class="action">
+                  @if (row.hasEnded) {
+                    <span class="hint">Terminada</span>
+                  } @else {
+                    <button type="button" class="secondary small" (click)="end(row)">
+                      Terminar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="hint">
+          Si una persona tiene un horario propio, se usa ese en lugar del de su equipo.
+        </p>
+      } @else {
+        <p class="hint">Todavía no has asignado ningún horario.</p>
+      }
+    </div>
+    @if (isAdding()) {
+      <app-new-assignment-form
+        class="side"
+        [directory]="board.directory"
+        (saved)="showSaved()"
+        (cancelled)="close()"
+      />
+    }
+    @if (ending(); as row) {
+      <app-end-assignment-form
+        class="side"
+        [row]="row"
+        (saved)="showSaved()"
+        (cancelled)="close()"
+      />
+    }
+  </div>
+} @else if (!failure()) {
+  <p class="hint">Cargando...</p>
+}

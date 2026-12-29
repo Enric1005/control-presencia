@@ -1,11 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Session, hasExpired } from '../domain/session';
+import { clock } from '../ports/clock';
 
-const storageKey = 'presence.session';
+const storageKey = 'presence.current-session';
 
 @Injectable({ providedIn: 'root' })
 export class CurrentSession {
-  private readonly current = signal(storedSession());
+  private readonly current = signal(storedSession(inject(clock)()));
 
   readonly session = this.current.asReadonly();
 
@@ -20,9 +21,9 @@ export class CurrentSession {
   }
 }
 
-function storedSession(): Session | null {
+function storedSession(now: number): Session | null {
   const stored = localStorage.getItem(storageKey);
   if (stored === null) return null;
   const session: Session = JSON.parse(stored);
-  return hasExpired(session, Date.now()) ? null : session;
+  return hasExpired(session, now) ? null : session;
 }

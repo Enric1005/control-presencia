@@ -11,6 +11,7 @@ import software.ulpgc.presence.architecture.operations.HealthOperation;
 import software.ulpgc.presence.architecture.operations.ListEmployeesOperation;
 import software.ulpgc.presence.architecture.operations.ListTeamMembershipsOperation;
 import software.ulpgc.presence.architecture.operations.ListTeamsOperation;
+import software.ulpgc.presence.architecture.operations.ManagerOnlyOperation;
 import software.ulpgc.presence.architecture.operations.RetrieveEmployeeOperation;
 import software.ulpgc.presence.architecture.ports.AccountDirectory;
 import software.ulpgc.presence.architecture.ports.CenterDirectory;
@@ -31,6 +32,7 @@ import software.ulpgc.presence.infrastructure.adapters.JsonTeamChangeDeserialize
 import software.ulpgc.presence.infrastructure.adapters.JsonTeamMembershipSerializer;
 import software.ulpgc.presence.infrastructure.adapters.JsonTeamRequestDeserializer;
 import software.ulpgc.presence.infrastructure.adapters.JsonTeamSerializer;
+import software.ulpgc.presence.infrastructure.adapters.SixDigitCodeGenerator;
 import software.ulpgc.presence.infrastructure.adapters.SystemClock;
 import software.ulpgc.presence.infrastructure.adapters.UuidIdGenerator;
 import software.ulpgc.presence.infrastructure.adapters.persistence.MySqlDatabase;
@@ -66,7 +68,8 @@ public class Main {
                 new JsonTeamRequestDeserializer(), teams, idGenerator, teamSerializer)));
         config.routes.get("/teams", context -> execute(context, new ListTeamsOperation(teams, teamSerializer)));
         config.routes.post("/employees", context -> execute(context, new CreateEmployeeOperation(
-                new JsonEmployeeRequestDeserializer(), centers, employees, accounts, idGenerator, employeeSerializer)));
+                new JsonEmployeeRequestDeserializer(), centers, employees, accounts, idGenerator,
+                new SixDigitCodeGenerator(), employeeSerializer)));
         config.routes.get("/employees", context -> execute(context, new ListEmployeesOperation(employees, employeeSerializer)));
         config.routes.get("/employees/{id}", context -> execute(context, new RetrieveEmployeeOperation(employees, employeeSerializer)));
         config.routes.post("/employees/{id}/deactivation", context -> execute(context, new DeactivateEmployeeOperation(
@@ -75,6 +78,8 @@ public class Main {
                 new JsonTeamChangeDeserializer(), employees, clock, centers, memberships, teams, idGenerator)));
         config.routes.get("/team-memberships", context -> execute(context, new ListTeamMembershipsOperation(
                 memberships, new JsonTeamMembershipSerializer())));
+        config.routes.get("/teams/memberships", context -> execute(context, new ManagerOnlyOperation(
+                new ListTeamMembershipsOperation(memberships, new JsonTeamMembershipSerializer()))));
     }
 
     private static void execute(Context context, Operation operation) {

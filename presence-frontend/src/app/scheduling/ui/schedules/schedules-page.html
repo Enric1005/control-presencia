@@ -1,0 +1,26 @@
+<div class="columns" [class.with-panel]="isAdding()">
+  <div class="stack">
+    <div>
+      <button type="button" (click)="isAdding.set(true)">
+        <app-icon name="plus" />Añadir horario
+      </button>
+    </div>
+    @if (failure(); as failure) {
+      <p class="failure" role="alert">{{ failure }}</p>
+    }
+    @if (schedules(); as schedules) {
+      <div class="cards">
+        @for (schedule of schedules; track schedule.id) {
+          <app-schedule-card [schedule]="schedule" />
+        } @empty {
+          <p class="hint">Todavía no hay horarios. Añade el primero.</p>
+        }
+      </div>
+    } @else if (!failure()) {
+      <p class="hint">Cargando...</p>
+    }
+  </div>
+  @if (isAdding()) {
+    <app-new-schedule-form class="side" (saved)="showCreated()" (cancelled)="isAdding.set(false)" />
+  }
+</div>

@@ -1,0 +1,11 @@
+<div class="page">
+  <h1>Horarios</h1>
+  <nav aria-label="Apartados de horarios">
+    @for (section of sections; track section.path) {
+      <a [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        {{ section.label }}
+      </a>
+    }
+  </nav>
+  <div><router-outlet /></div>
+</div>

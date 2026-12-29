@@ -1,0 +1,25 @@
+<form class="panel" (ngSubmit)="save()">
+  <h2>Nuevo centro</h2>
+  <label class="field">
+    Nombre
+    <input name="name" [(ngModel)]="name" />
+  </label>
+  <label class="field">
+    Zona horaria
+    <select name="timeZone" [(ngModel)]="timeZone">
+      @for (zone of zones; track zone.id) {
+        <option [value]="zone.id">{{ zone.name }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Hora de cierre
+    <input name="closingTime" type="time" [(ngModel)]="closingTime" />
+    <span class="hint">Déjala vacía si no cierra nunca</span>
+  </label>
+  <app-form-end
+    [failure]="submission.failure()"
+    [isSending]="submission.isSending()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

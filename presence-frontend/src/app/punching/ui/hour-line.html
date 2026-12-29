@@ -1,0 +1,31 @@
+<div class="hours" aria-hidden="true">
+  @for (hour of timeline().hours; track hour.left) {
+    <span [style.left.%]="hour.left">{{ hour.label }}</span>
+  }
+</div>
+<div class="track" role="img" aria-label="Horas de tu jornada">
+  @for (bar of timeline().expected; track bar.left) {
+    <span
+      class="expected"
+      [style.left.%]="bar.left"
+      [style.width.%]="bar.width"
+      [title]="bar.label"
+    >
+      @if (bar.width > labelWidth) {
+        Jornada
+      }
+    </span>
+  }
+</div>
+<div class="track" role="img" aria-label="Horas que has fichado">
+  @for (bar of timeline().worked; track bar.left) {
+    <span class="worked" [style.left.%]="bar.left" [style.width.%]="bar.width" [title]="bar.label">
+      @if (bar.width > labelWidth) {
+        Fichado
+      }
+    </span>
+  }
+</div>
+@if (timeline().now; as now) {
+  <div class="now" [style.left.%]="now"><span>Ahora</span></div>
+}

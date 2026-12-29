@@ -1,0 +1,56 @@
+@if (failure(); as failure) {
+  <p class="failure" role="alert">{{ failure }}</p>
+}
+@if (board(); as board) {
+  <div class="columns" [class.with-panel]="isAdding()">
+    <div class="stack">
+      <div>
+        <button type="button" (click)="isAdding.set(true)">
+          <app-icon name="plus" />Añadir guardia
+        </button>
+      </div>
+      @if (board.rows.length > 0) {
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Empleado</th>
+              <th scope="col">Empieza</th>
+              <th scope="col">Termina</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of board.rows; track row.guard.id) {
+              <tr>
+                <td class="main">{{ row.employee }}</td>
+                <td data-label="Empieza">{{ row.start }}</td>
+                <td data-label="Termina">{{ row.end }}</td>
+                <td class="action">
+                  @if (row.hasStarted) {
+                    <span class="hint">Ya empezó</span>
+                  } @else {
+                    <button type="button" class="secondary small" (click)="remove(row.guard)">
+                      Quitar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="hint">No hay guardias apuntadas.</p>
+      }
+    </div>
+    @if (isAdding()) {
+      <app-new-guard-form
+        class="side"
+        [directory]="board.directory"
+        (saved)="showCreated()"
+        (cancelled)="isAdding.set(false)"
+      />
+    }
+  </div>
+} @else if (!failure()) {
+  <p class="hint">Cargando...</p>
+}
