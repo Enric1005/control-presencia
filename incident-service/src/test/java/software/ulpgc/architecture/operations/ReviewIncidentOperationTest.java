@@ -6,9 +6,12 @@ import software.ulpgc.presence.architecture.model.IncidentChange;
 import software.ulpgc.presence.architecture.model.IncidentStatus;
 import software.ulpgc.presence.architecture.model.ReviewRequest;
 import software.ulpgc.presence.architecture.operations.ReviewIncidentOperation;
+import software.ulpgc.presence.architecture.operations.support.IncidentEvents;
 import software.ulpgc.presence.architecture.ports.IncidentStore;
 import software.ulpgc.presence.architecture.ports.Operation;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,6 +24,8 @@ class ReviewIncidentOperationTest {
     private static final Optional<ReviewRequest> acceptance = Optional.of(new ReviewRequest(IncidentStatus.ACCEPTED, Optional.of("De acuerdo")));
     private static final Optional<ReviewRequest> rejection = Optional.of(new ReviewRequest(IncidentStatus.REJECTED, Optional.empty()));
     private final IncidentStore store = new InMemoryIncidentStore();
+    private final List<Incident> published = new ArrayList<>();
+    private final IncidentEvents events = new IncidentEvents(List.of(published::add));
 
     @Test
     void aManagerAcceptsAJustifiedIncident() {
@@ -29,6 +34,7 @@ class ReviewIncidentOperationTest {
         assertThat(review(acceptance)).isEqualTo(Operation.Output.ok("incident-1:ACCEPTED"));
         assertThat(saved().changes().getLast())
                 .isEqualTo(new IncidentChange(IncidentStatus.ACCEPTED, Optional.of("account-9"), Optional.of("De acuerdo"), now));
+        assertThat(published).containsExactly(saved());
     }
 
     @Test
@@ -81,6 +87,7 @@ class ReviewIncidentOperationTest {
     void warnsWhenSomeoneElseReviewedItMeanwhile() {
         assertThat(review(acceptance, "MANAGER", "employee-9", new OvertakenIncidentStore(justifiedIncident())))
                 .isEqualTo(Operation.Output.conflict(ReviewIncidentOperation.changedReason));
+        assertThat(published).isEmpty();
     }
 
     private Incident saved() {
@@ -92,7 +99,7 @@ class ReviewIncidentOperationTest {
     }
 
     private Operation.Output review(Optional<ReviewRequest> review, String role, String employeeId, IncidentStore store) {
-        return new ReviewIncidentOperation(body -> review, store, () -> now, new FakeIncidentSerializer())
+        return new ReviewIncidentOperation(body -> review, store, () -> now, new FakeIncidentSerializer(), events)
                 .execute(new FakeInput("", Map.of("id", "incident-1"), Map.of(),
                         Map.of("X-Role", role, "X-Account-Id", "account-9", "X-Employee-Id", employeeId)));
     }

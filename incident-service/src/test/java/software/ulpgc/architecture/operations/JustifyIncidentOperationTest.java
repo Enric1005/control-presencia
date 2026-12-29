@@ -5,9 +5,12 @@ import software.ulpgc.presence.architecture.model.Incident;
 import software.ulpgc.presence.architecture.model.IncidentChange;
 import software.ulpgc.presence.architecture.model.IncidentStatus;
 import software.ulpgc.presence.architecture.operations.JustifyIncidentOperation;
+import software.ulpgc.presence.architecture.operations.support.IncidentEvents;
 import software.ulpgc.presence.architecture.ports.IncidentStore;
 import software.ulpgc.presence.architecture.ports.Operation;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -19,6 +22,8 @@ import static software.ulpgc.architecture.operations.IncidentExamples.openIncide
 class JustifyIncidentOperationTest {
     private static final Optional<String> reason = Optional.of("Se averió el autobús");
     private final IncidentStore store = new InMemoryIncidentStore();
+    private final List<Incident> published = new ArrayList<>();
+    private final IncidentEvents events = new IncidentEvents(List.of(published::add));
 
     @Test
     void theEmployeeJustifiesAnIncident() {
@@ -27,6 +32,7 @@ class JustifyIncidentOperationTest {
         assertThat(justify(reason, "employee-1")).isEqualTo(Operation.Output.ok("incident-1:PENDING_REVIEW"));
         assertThat(saved().changes().getLast())
                 .isEqualTo(new IncidentChange(IncidentStatus.PENDING_REVIEW, Optional.of("account-1"), reason, now));
+        assertThat(published).containsExactly(saved());
     }
 
     @Test
@@ -62,6 +68,7 @@ class JustifyIncidentOperationTest {
     void warnsWhenTheIncidentChangedMeanwhile() {
         assertThat(justify(reason, "employee-1", new OvertakenIncidentStore(openIncident())))
                 .isEqualTo(Operation.Output.conflict(JustifyIncidentOperation.changedReason));
+        assertThat(published).isEmpty();
     }
 
     private Incident saved() {
@@ -73,7 +80,7 @@ class JustifyIncidentOperationTest {
     }
 
     private Operation.Output justify(Optional<String> text, String employeeId, IncidentStore store) {
-        return new JustifyIncidentOperation(body -> text, store, () -> now, new FakeIncidentSerializer())
+        return new JustifyIncidentOperation(body -> text, store, () -> now, new FakeIncidentSerializer(), events)
                 .execute(new FakeInput("", Map.of("id", "incident-1"), Map.of(),
                         Map.of("X-Role", "EMPLOYEE", "X-Account-Id", "account-1", "X-Employee-Id", employeeId)));
     }

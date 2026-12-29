@@ -5,13 +5,13 @@ import software.ulpgc.presence.architecture.model.DetectedIncidents;
 import software.ulpgc.presence.architecture.model.Incident;
 import software.ulpgc.presence.architecture.model.IncidentChange;
 import software.ulpgc.presence.architecture.model.IncidentStatus;
+import software.ulpgc.presence.architecture.operations.support.IncidentEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.DetectedIncidentsDeserializer;
 import software.ulpgc.presence.architecture.ports.IdGenerator;
 import software.ulpgc.presence.architecture.ports.IncidentStore;
 import software.ulpgc.presence.architecture.ports.Operation;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,12 +21,15 @@ public class SyncDetectedIncidentsOperation implements Operation {
     private final IncidentStore store;
     private final Clock clock;
     private final IdGenerator ids;
+    private final IncidentEvents events;
 
-    public SyncDetectedIncidentsOperation(DetectedIncidentsDeserializer deserializer, IncidentStore store, Clock clock, IdGenerator ids) {
+    public SyncDetectedIncidentsOperation(DetectedIncidentsDeserializer deserializer, IncidentStore store, Clock clock,
+                                          IdGenerator ids, IncidentEvents events) {
         this.deserializer = deserializer;
         this.store = store;
         this.clock = clock;
         this.ids = ids;
+        this.events = events;
     }
 
     @Override
@@ -48,7 +51,11 @@ public class SyncDetectedIncidentsOperation implements Operation {
     private void open(DetectedIncident detected, DetectedIncidents day, List<Incident> saved) {
         Optional<Incident> existing = saved.stream().filter(incident -> incident.matches(detected)).findFirst();
         if (existing.isPresent()) moveTo(IncidentStatus.PENDING_JUSTIFICATION, existing.get());
-        else store.add(incidentOf(detected, day));
+        else create(incidentOf(detected, day));
+    }
+
+    private void create(Incident incident) {
+        if (store.add(incident)) events.publish(incident);
     }
 
     private Incident incidentOf(DetectedIncident detected, DetectedIncidents day) {
@@ -64,7 +71,11 @@ public class SyncDetectedIncidentsOperation implements Operation {
 
     private void moveTo(IncidentStatus status, Incident incident) {
         if (!incident.canBecome(status)) return;
-        store.update(incident.with(changeTo(status)));
+        update(incident.with(changeTo(status)));
+    }
+
+    private void update(Incident incident) {
+        if (store.update(incident)) events.publish(incident);
     }
 
     private IncidentChange changeTo(IncidentStatus status) {

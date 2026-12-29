@@ -6,7 +6,7 @@ import software.ulpgc.presence.architecture.model.IncidentType;
 import software.ulpgc.presence.architecture.ports.Operation;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 public class RequestedFilter {
@@ -17,7 +17,7 @@ public class RequestedFilter {
     public static Optional<IncidentFilter> in(Operation.Input input) {
         try {
             return Optional.of(filterIn(input));
-        } catch (IllegalArgumentException | DateTimeParseException exception) {
+        } catch (IllegalArgumentException | NoSuchElementException exception) {
             return Optional.empty();
         }
     }
@@ -27,7 +27,11 @@ public class RequestedFilter {
                 input.queryParam("employeeId"),
                 input.queryParam("status").map(IncidentStatus::valueOf),
                 input.queryParam("type").map(IncidentType::valueOf),
-                input.queryParam("from").map(LocalDate::parse),
-                input.queryParam("to").map(LocalDate::parse));
+                input.queryParam("from").map(RequestedFilter::dateIn),
+                input.queryParam("to").map(RequestedFilter::dateIn));
+    }
+
+    private static LocalDate dateIn(String text) {
+        return RequestedDate.in(text).orElseThrow();
     }
 }

@@ -34,6 +34,7 @@ class RequestedFilterTest {
         assertThat(filterOf(Map.of("type", ""))).isEmpty();
         assertThat(filterOf(Map.of("from", "03/05/2027"))).isEmpty();
         assertThat(filterOf(Map.of("to", "2027-02-30"))).isEmpty();
+        assertThat(filterOf(Map.of("to", "+10000-01-01"))).isEmpty();
     }
 
     private Optional<IncidentFilter> filterOf(Map<String, String> filters) {

@@ -8,9 +8,11 @@ import software.ulpgc.presence.architecture.model.IncidentChange;
 import software.ulpgc.presence.architecture.model.IncidentStatus;
 import software.ulpgc.presence.architecture.model.IncidentType;
 import software.ulpgc.presence.architecture.operations.SyncDetectedIncidentsOperation;
+import software.ulpgc.presence.architecture.operations.support.IncidentEvents;
 import software.ulpgc.presence.architecture.ports.IncidentStore;
 import software.ulpgc.presence.architecture.ports.Operation;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,8 @@ class SyncDetectedIncidentsOperationTest {
     private static final DetectedIncident lateEntry = new DetectedIncident(slotStart, IncidentType.LATE_ENTRY);
     private static final DetectedIncident earlyExit = new DetectedIncident(slotStart, IncidentType.EARLY_EXIT);
     private final IncidentStore store = new InMemoryIncidentStore();
+    private final List<Incident> published = new ArrayList<>();
+    private final IncidentEvents events = new IncidentEvents(List.of(published::add));
 
     @Test
     void opensTheDetectedIncidents() {
@@ -46,6 +50,7 @@ class SyncDetectedIncidentsOperationTest {
         sync(lateEntry, earlyExit);
 
         assertThat(saved()).isEqualTo(before).hasSize(2);
+        assertThat(published).isEqualTo(before);
     }
 
     @Test
@@ -86,6 +91,8 @@ class SyncDetectedIncidentsOperationTest {
 
         assertThat(statuses()).containsExactly(IncidentStatus.PENDING_JUSTIFICATION);
         assertThat(saved().getFirst().changes()).hasSize(3);
+        assertThat(published).extracting(Incident::status)
+                .containsExactly(IncidentStatus.CANCELLED, IncidentStatus.PENDING_JUSTIFICATION);
     }
 
     @Test
@@ -102,6 +109,7 @@ class SyncDetectedIncidentsOperationTest {
     @Test
     void anotherSyncDoingTheSameAtOnceIsNotAnError() {
         assertThat(sync(Optional.of(dayWith(earlyExit)), new OvertakenIncidentStore(openIncident()))).isEqualTo(Operation.Output.noContent());
+        assertThat(published).isEmpty();
     }
 
     @Test
@@ -114,7 +122,7 @@ class SyncDetectedIncidentsOperationTest {
     }
 
     private Operation.Output sync(Optional<DetectedIncidents> detected, IncidentStore store) {
-        return new SyncDetectedIncidentsOperation(body -> detected, store, () -> now, () -> "new-incident")
+        return new SyncDetectedIncidentsOperation(body -> detected, store, () -> now, () -> "new-incident", events)
                 .execute(new FakeInput("", Map.of(), Map.of(), Map.of()));
     }
 

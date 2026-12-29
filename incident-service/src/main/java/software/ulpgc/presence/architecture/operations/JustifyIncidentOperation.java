@@ -4,6 +4,7 @@ import software.ulpgc.presence.architecture.model.Incident;
 import software.ulpgc.presence.architecture.model.IncidentChange;
 import software.ulpgc.presence.architecture.model.IncidentStatus;
 import software.ulpgc.presence.architecture.operations.support.Caller;
+import software.ulpgc.presence.architecture.operations.support.IncidentEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.IncidentSerializer;
 import software.ulpgc.presence.architecture.ports.IncidentStore;
@@ -22,12 +23,15 @@ public class JustifyIncidentOperation implements Operation {
     private final IncidentStore store;
     private final Clock clock;
     private final IncidentSerializer serializer;
+    private final IncidentEvents events;
 
-    public JustifyIncidentOperation(JustificationDeserializer deserializer, IncidentStore store, Clock clock, IncidentSerializer serializer) {
+    public JustifyIncidentOperation(JustificationDeserializer deserializer, IncidentStore store, Clock clock,
+                                   IncidentSerializer serializer, IncidentEvents events) {
         this.deserializer = deserializer;
         this.store = store;
         this.clock = clock;
         this.serializer = serializer;
+        this.events = events;
     }
 
     @Override
@@ -48,6 +52,7 @@ public class JustifyIncidentOperation implements Operation {
 
     private Output save(Incident justified) {
         if (!store.update(justified)) return Output.conflict(changedReason);
+        events.publish(justified);
         return Output.ok(serializer.serialize(justified));
     }
 }

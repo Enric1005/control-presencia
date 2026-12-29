@@ -4,6 +4,7 @@ import software.ulpgc.presence.architecture.model.Incident;
 import software.ulpgc.presence.architecture.model.IncidentChange;
 import software.ulpgc.presence.architecture.model.ReviewRequest;
 import software.ulpgc.presence.architecture.operations.support.Caller;
+import software.ulpgc.presence.architecture.operations.support.IncidentEvents;
 import software.ulpgc.presence.architecture.ports.Clock;
 import software.ulpgc.presence.architecture.ports.IncidentSerializer;
 import software.ulpgc.presence.architecture.ports.IncidentStore;
@@ -23,12 +24,15 @@ public class ReviewIncidentOperation implements Operation {
     private final IncidentStore store;
     private final Clock clock;
     private final IncidentSerializer serializer;
+    private final IncidentEvents events;
 
-    public ReviewIncidentOperation(ReviewDeserializer deserializer, IncidentStore store, Clock clock, IncidentSerializer serializer) {
+    public ReviewIncidentOperation(ReviewDeserializer deserializer, IncidentStore store, Clock clock,
+                                  IncidentSerializer serializer, IncidentEvents events) {
         this.deserializer = deserializer;
         this.store = store;
         this.clock = clock;
         this.serializer = serializer;
+        this.events = events;
     }
 
     @Override
@@ -50,6 +54,7 @@ public class ReviewIncidentOperation implements Operation {
 
     private Output save(Incident reviewed) {
         if (!store.update(reviewed)) return Output.conflict(changedReason);
+        events.publish(reviewed);
         return Output.ok(serializer.serialize(reviewed));
     }
 }
