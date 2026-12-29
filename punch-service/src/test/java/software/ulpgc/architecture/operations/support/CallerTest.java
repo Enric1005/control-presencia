@@ -16,6 +16,18 @@ class CallerTest {
     }
 
     @Test
+    void knowsWhetherTheCallerIsAManagerAndWhichEmployee() {
+        Caller manager = Caller.of(new FakeInput("", Map.of(), Map.of(),
+                Map.of("X-Role", "MANAGER", "X-Account-Id", "account", "X-Employee-Id", "ana")));
+        assertThat(manager.isManager()).isTrue();
+        assertThat(manager.accountId()).contains("account");
+        assertThat(manager.is("ana")).isTrue();
+        assertThat(manager.is("luis")).isFalse();
+        assertThat(Caller.of(FakeInput.empty()).isManager()).isFalse();
+        assertThat(Caller.of(FakeInput.empty()).is("ana")).isFalse();
+    }
+
+    @Test
     void anAccountWithoutEmployeeHasNone() {
         assertThat(Caller.of(FakeInput.empty()).employeeId()).isEmpty();
     }

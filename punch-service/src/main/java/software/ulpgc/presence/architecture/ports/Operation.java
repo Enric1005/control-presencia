@@ -20,6 +20,7 @@ public interface Operation {
         private static final int created = 201;
         private static final int badRequest = 400;
         private static final int forbidden = 403;
+        private static final int notFound = 404;
         private static final int conflict = 409;
         private static final int unavailable = 503;
 
@@ -37,6 +38,10 @@ public interface Operation {
 
         public static Output forbidden(String reason) {
             return new Output(forbidden, reason);
+        }
+
+        public static Output notFound(String reason) {
+            return new Output(notFound, reason);
         }
 
         public static Output conflict(String reason) {

@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PunchStore {
+    Optional<Punch> find(String id);
     Optional<OpenEntry> findOpenEntry(String employeeId);
     boolean recordEntry(OpenEntry entry);
     boolean recordExit(Punch exit);
+    boolean recordCorrection(Punch correction);
     List<OpenEntry> findEntriesToClose(Instant now);
 }

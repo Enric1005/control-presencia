@@ -4,9 +4,17 @@ import software.ulpgc.presence.architecture.ports.Operation;
 
 import java.util.Optional;
 
-public record Caller(Optional<String> employeeId) {
+public record Caller(Optional<String> role, Optional<String> accountId, Optional<String> employeeId) {
 
-    public static Caller of(Operation.Input input){
-        return new Caller(input.header("X-Employee-Id"));
+    public static Caller of(Operation.Input input) {
+        return new Caller(input.header("X-Role"), input.header("X-Account-Id"), input.header("X-Employee-Id"));
+    }
+
+    public boolean isManager() {
+        return role.filter("MANAGER"::equals).isPresent();
+    }
+
+    public boolean is(String employee) {
+        return employeeId.filter(employee::equals).isPresent();
     }
 }

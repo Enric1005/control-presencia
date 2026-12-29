@@ -33,6 +33,17 @@ public class InMemoryPunchStore implements PunchStore {
     }
 
     @Override
+    public Optional<Punch> find(String id) {
+        return punches.stream().filter(punch -> punch.id().equals(id)).findFirst();
+    }
+
+    @Override
+    public boolean recordCorrection(Punch correction) {
+        if (punches.stream().anyMatch(punch -> punch.replacesId().equals(correction.replacesId()))) return false;
+        return punches.add(correction);
+    }
+
+    @Override
     public List<OpenEntry> findEntriesToClose(Instant now) {
         return openEntries.values().stream().filter(entry -> !entry.closeAt().isAfter(now)).toList();
     }

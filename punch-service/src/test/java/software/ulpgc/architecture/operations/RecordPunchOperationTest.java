@@ -155,6 +155,16 @@ class RecordPunchOperationTest {
         }
 
         @Override
+        public Optional<Punch> find(String id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public boolean recordCorrection(Punch correction) {
+            return false;
+        }
+
+        @Override
         public List<OpenEntry> findEntriesToClose(Instant now) {
             return List.of();
         }
