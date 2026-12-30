@@ -93,6 +93,13 @@ services:
     volumes:
       - ./datalake:/datalake
 
+  presence-service:
+    build: ./presence-service
+    restart: on-failure
+    mem_limit: 256m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+
   presence-frontend:
     build: ./presence-frontend
     restart: on-failure
